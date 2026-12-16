@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مدیریت شیرینی‌فروشی</title>
+<title>Shop</title>
 <meta name="theme-color" content="#b5446e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#fffbfa;--c:#fff;--t:#2b2123;--m:#7a6a6e;--p:#b5446e;--b:#ecdde1;--g:#2e7d32;--r:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -19,6 +19,23 @@ label.k{display:flex;align-items:center;gap:8px}label.k input{width:auto}
 #dr button{background:none;color:var(--t);text-align:right;padding:12px 8px;border-bottom:1px solid var(--b);border-radius:0}#dr button.on{color:var(--p);font-weight:700}
 #bg{position:fixed;inset:0;background:#0006;z-index:4}
 #cl,#xd{position:fixed;inset:0;background:#0006;z-index:6;display:flex;align-items:center;justify-content:center}#cl[hidden],#xd[hidden]{display:none}.cb{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;width:min(330px,92vw)}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cg button{padding:8px 0;background:none;color:var(--t);margin:0}.cg button.sel{background:var(--p);color:#fff}.cg button.t{border:1px solid var(--p)}summary{cursor:pointer}
+</style><style>
+:root{--tint:#b5446e1a;--sh:0 2px 12px #b5446e14;--g1:#d4608a;--g2:#9c3260}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tint:#e87aa02b;--sh:none;--g1:#a8456b;--g2:#6e2a47}}
+:root[data-theme=dark]{--tint:#e87aa02b;--sh:none;--g1:#a8456b;--g2:#6e2a47}
+header{margin:0 -12px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--b)}header b{font-size:19px}
+.card{border-radius:16px;box-shadow:var(--sh);border-color:transparent}
+input,select,textarea{border-radius:12px;padding:10px}input:focus,select:focus,textarea:focus{outline:2px solid var(--p);border-color:transparent}
+button{border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2));font-weight:600;transition:transform .12s}button:active{transform:scale(.97)}
+.ch button{border-radius:999px}h3{font-size:16px}
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:20px 18px;margin:10px 0;box-shadow:0 8px 24px #b5446e33}
+.hero h1{margin:6px 0 2px;font-size:30px;line-height:1.35}.hero small{opacity:.88}
+.hero .st{display:flex;gap:10px;margin-top:14px}.hero .st div{flex:1;background:#ffffff26;border-radius:14px;padding:8px 10px}.hero .st b{display:block;font-size:15px;margin-top:2px}
+#dr{display:flex;flex-direction:column;width:260px;border-radius:22px 0 0 22px;border-left:0;box-shadow:-8px 0 30px #0003}
+#dr .mi{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;padding:7px 8px;margin:2px 0;background:none;font-size:16px}
+#dr .mi i{font-style:normal;width:38px;height:38px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:19px}
+#dr .mi.on{background:var(--tint);color:var(--p);font-weight:700}
+#dr .th{margin-top:auto;display:flex;gap:6px}#dr .th button{border:0;border-radius:12px;background:var(--tint);color:var(--t);padding:10px 0;text-align:center;font-weight:400}#dr .th button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
 </style></head><body>
 <header><button class="i" onclick="dr(1)" aria-label="منو">☰</button><b id="ti"></b><span class="m" id="sh" style="margin-inline-start:auto"></span></header>
 <div class="m" id="bd"></div><aside id="dr"></aside><div id="bg" hidden onclick="dr(0)"></div>
@@ -84,7 +101,7 @@ const put=o=>{S[o.t][o.id]=o;saveL()},rm=(t,id)=>{delete S[t][id];saveL()};
 const sw=()=>Object.values(S.s).sort((a,b)=>a.name.localeCompare(b.name,'fa')),vs=()=>sw().filter(s=>!s.h),ls=t=>Object.values(S[t]).sort((a,b)=>b.d-a.d);
 function bd(){$('#sh').textContent=S.n||'';const sn=$('#sn');if(sn&&document.activeElement!=sn)sn.value=S.n||'';const l=+localStorage.getItem(LB)||0,dd=l?~~((Date.now()-l)/864e5):null;$('#bd').textContent=dd===null?'⚠ هنوز پشتیبان نگرفته‌اید (از منو، «پشتیبان‌گیری»)':dd>7?'⚠ آخرین پشتیبان '+fa(dd)+' روز پیش بوده':'';$('#lb').textContent=l?'آخرین پشتیبان: '+fd(~~(l/864e5)):''}
 function dr(o){$('#dr').classList.toggle('on',!!o);$('#bg').hidden=!o}
-function tab(i){T=i;document.querySelectorAll('section').forEach((s,k)=>s.classList.toggle('on',k==i));{const m=M.find(x=>x[2]==i);$('#ti').textContent=m[0]+' '+m[1]}dr(0);refresh()}
+function tab(i){T=i;document.querySelectorAll('section').forEach((s,k)=>s.classList.toggle('on',k==i));{const m=M.find(x=>x[2]==i);$('#ti').textContent=m[0]+' '+m[1];document.querySelectorAll('#dr .mi').forEach((b,k)=>b.classList.toggle('on',M[k][2]==i))}dr(0);refresh()}
 function ths(el){const v=String(el.value).replace(/[۰-۹]/g,c=>F.indexOf(c)).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[^\d.]/g,''),[a,...b]=v.split('.');el.value=a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b.length?'.'+b.join(''):'')}
 const thv=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 function pick(){const s=sw().find(x=>x.grp==$('#in_g').value&&x.name==$('#in_n').value.trim());if(s&&!E){$('#in_s').value=thv(s.sale);if(s.unit=='n')$('#in_u').value='n';else if($('#in_u').value=='n')$('#in_u').value='g'}}
@@ -151,6 +168,10 @@ function hr(r){if(r)HN=50;const t=$('#h_t').value,q=$('#h_q').value.trim(),a=pd(
  L=L.filter(o=>(a==null||o.d>=a)&&(b==null||o.d<=b)&&(!q||(o.desc||(S.s[o.sw]?S.s[o.sw].name:'')).includes(q)));
  const sm=L.reduce((c,o)=>c+(o.tot??o.amt??o.loss??0),0);
  $('#hl').innerHTML='<div class="card sp"><span>تعداد: <b>'+fa(L.length)+'</b></span><span>جمع مبلغ: <b>'+money(sm)+' تومان</b></span></div>'+L.slice(0,HN).map(o=>t=='a'?saleCard(o):expCard(o)).join('')+(L.length>HN?'<button class="s" onclick="HN+=50;hr()">نمایش بیشتر ('+fa(L.length-HN)+' مورد باقی‌مانده)</button>':'')+(L.length?'':'<div class="m">موردی پیدا نشد.</div>')}
+function ap(m){const r=document.documentElement;m=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',m);const dk=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#1b1416':'#b5446e';document.querySelectorAll('.th button').forEach(b=>b.classList.toggle('on',b.dataset.m==m))}
+function th(m){try{localStorage.setItem('shirini_th',m)}catch(e){}ap(m)}
+function hero(){const[jy,jm,jd]=toJ(TD),A=ls('a'),td=A.filter(x=>x.d==TD).reduce((t,x)=>t+x.tot,0),ms=ED(...j2g(jy,jm,1)),mo=A.filter(x=>x.d>=ms).reduce((t,x)=>t+x.tot,0),wd=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][new Date(TD*864e5).getUTCDay()];
+ return `<div class="hero"><small>${wd} ${fa(jd)} ${MN[jm-1]} ${fa(jy)}</small><h1>🏪 ${S.n?esc(S.n):'فروشگاه من'}</h1><div class="st"><div><small>فروش امروز</small><b>${money(td)} تومان</b></div><div><small>فروش این ماه</small><b>${money(mo)} تومان</b></div></div>${S.n?'':'<button class="s" style="margin-top:12px;color:#fff;border-color:#fff" onclick="dr(1)">ثبت نام فروشگاه</button>'}</div>`}
 const hist=s=>{const h=Object.values(S.p).filter(p=>p.sw==s.id).sort((a,b)=>b.d-a.d||(b.ts||0)-(a.ts||0)).slice(0,4);return h.length?'<details class="m"><summary>آخرین ورودها (حداکثر ۴)</summary>'+h.map(p=>'<div>'+fd(p.d)+' · '+qt(s,p.q)+' · '+money(p.c)+' تومان/'+un(s)+(p.ex!=null?' · انقضا '+fd(p.ex):'')+'</div>').join('')+'</details>':''};
 function hide(id){put({...S.s[id],h:1});refresh()}
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];let CE,CY,CM;
@@ -169,9 +190,10 @@ function home(){const[jy,jm]=toJ(TD),f=HP=='all'?-1e9:ED(...j2g(jy,jm,1)),A=ls('
  const gp=GR.map(g=>[GI[g]+' '+g,R.filter(x=>x.g==g).reduce((t,x)=>t+x.rev,0)]).filter(x=>x[1]>0),tp=[...R].sort((a,b)=>b.rev-a.rev).filter(x=>x.rev>0),t5=tp.slice(0,5).map(x=>[x.n,x.rev]),ot=tp.slice(5).reduce((t,x)=>t+x.rev,0);if(ot>0)t5.push(['سایر',ot]);
  const P2=R.filter(x=>x.pr>=0).sort((a,b)=>b.pr-a.pr),N2=R.filter(x=>x.pr<0).sort((a,b)=>a.pr-b.pr),neg=N2.length>0,nb=neg?5:Math.min(5,Math.ceil(P2.length/2)),best=P2.slice(0,nb).map(x=>[x.n,x.pr]),low=neg?N2.slice(0,5):P2.slice(nb).reverse().slice(0,5),
  ch='<div class="ch">'+[['month','این ماه'],['all','کلی']].map(([k,l])=>`<button class="${HP==k?'':'off'}" onclick="HP='${k}';home()">${l}</button>`).join('')+'</div>';
- $('#t5').innerHTML=`<div class="card"><b>🏪 ${esc(S.n||'فروشگاه من')}</b>${S.n?'':'<div class="m">نام فروشگاه را از بالای منو وارد کنید.</div>'}</div>${ch}<div class="card"><h3>🍰 سهم فروش گروه‌ها</h3>${pie(gp)}</div><div class="card"><h3>🏆 سهم ۵ محصول پرفروش از کل فروش</h3>${pie(t5)}</div><div class="card"><h3>💰 ۵ محصول با بیشترین سود عملیاتی</h3>${bars(best)}</div><div class="card"><h3>${neg?'⚠️ بیشترین ضرر و کمترین سود (۵ محصول)':'🔻 ۵ محصول کم‌سودتر'}</h3>${bars(low.map(x=>[x.n,x.pr]))}</div><div class="m">سود عملیاتی هر محصول = سود فروش − ضرر ضایعات همان محصول</div>`}
-$('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button onclick="tab(${m[2]})">${m[0]} ${m[1]}</button>`).join('');
+ $('#t5').innerHTML=`${hero()}${ch}<div class="card"><h3>🍰 سهم فروش گروه‌ها</h3>${pie(gp)}</div><div class="card"><h3>🏆 سهم ۵ محصول پرفروش از کل فروش</h3>${pie(t5)}</div><div class="card"><h3>💰 ۵ محصول با بیشترین سود عملیاتی</h3>${bars(best)}</div><div class="card"><h3>${neg?'⚠️ بیشترین ضرر و کمترین سود (۵ محصول)':'🔻 ۵ محصول کم‌سودتر'}</h3>${bars(low.map(x=>[x.n,x.pr]))}</div><div class="m">سود عملیاتی هر محصول = سود فروش − ضرر ضایعات همان محصول</div>`}
+$('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button class="mi" onclick="tab(${m[2]})"><i>${m[0]}</i>${m[1]}</button>`).join('')+'<div class="th">'+[['light','☀️ روشن'],['dark','🌙 تیره'],['auto','⚙️ خودکار']].map(([k,l])=>`<button data-m="${k}" onclick="th('${k}')">${l}</button>`).join('')+'</div>';
 ['in_g','sa_g','wa_g'].forEach(k=>$('#'+k).innerHTML=GR.map(g=>'<option>'+g).join(''));['in_d','sa_d','ex_d'].forEach(k=>$('#'+k).value=fd(TD));
+ap((()=>{try{return localStorage.getItem('shirini_th')}catch(e){}})()||'auto');
 tab(5);chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
