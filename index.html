@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدیریت شیرینی‌فروشی</title>
+<meta name="theme-color" content="#b5446e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fffbfa;--c:#fff;--t:#2b2123;--m:#7a6a6e;--p:#b5446e;--b:#ecdde1;--g:#2e7d32;--r:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1416;--c:#271d20;--t:#f3e8eb;--m:#b3a0a5;--p:#e87aa0;--b:#3b2d31;--g:#6fcf75;--r:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1b1416;--c:#271d20;--t:#f3e8eb;--m:#b3a0a5;--p:#e87aa0;--b:#3b2d31;--g:#6fcf75;--r:#ff8a80;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,Tahoma,sans-serif;padding:0 12px 40px;max-width:640px;margin-inline:auto}
+header{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}header b{font-size:18px}
+h3{margin:12px 0 4px;color:var(--p);font-size:15px}.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin:8px 0}
+input,select,button,textarea{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:8px;width:100%;box-sizing:border-box;margin:3px 0}
+button{background:var(--p);color:#fff;border:0;cursor:pointer}button.s{background:none;color:var(--p);border:1px solid var(--p)}button.i{width:auto;background:none;color:var(--t);padding:4px 8px;font-size:18px}
+.r{display:flex;gap:8px}.r>*{flex:1}.sp{display:flex;justify-content:space-between;gap:8px}.m{color:var(--m);font-size:13px}.g{color:var(--g)}.x{color:var(--r)}.e{color:var(--r);min-height:1em}
+section{display:none}section.on{display:block}.ch{display:flex;gap:6px}.ch button{width:auto;padding:4px 12px}.ch button.off{background:none;color:var(--p);border:1px solid var(--p)}
+label.k{display:flex;align-items:center;gap:8px}label.k input{width:auto}
+#dr{position:fixed;top:0;bottom:0;right:0;width:230px;background:var(--c);border-left:1px solid var(--b);padding:calc(16px + env(safe-area-inset-top,0px)) 12px 12px;transform:translateX(100%);transition:.2s;z-index:5}#dr.on{transform:none}
+#dr button{background:none;color:var(--t);text-align:right;padding:12px 8px;border-bottom:1px solid var(--b);border-radius:0}#dr button.on{color:var(--p);font-weight:700}
+#bg{position:fixed;inset:0;background:#0006;z-index:4}
+#cl,#xd{position:fixed;inset:0;background:#0006;z-index:6;display:flex;align-items:center;justify-content:center}#cl[hidden],#xd[hidden]{display:none}.cb{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;width:min(330px,92vw)}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cg button{padding:8px 0;background:none;color:var(--t);margin:0}.cg button.sel{background:var(--p);color:#fff}.cg button.t{border:1px solid var(--p)}summary{cursor:pointer}
+</style></head><body>
+<header><button class="i" onclick="dr(1)" aria-label="منو">☰</button><b id="ti"></b><span class="m" id="sh" style="margin-inline-start:auto"></span></header>
+<div class="m" id="bd"></div><aside id="dr"></aside><div id="bg" hidden onclick="dr(0)"></div>
+
+<section id="t0"><div class="card" id="iv"></div>
+<div class="card"><b id="ft">ورود محصول به مغازه</b>
+<select id="in_g" onchange="opts()"></select>
+<input id="in_n" list="nl" placeholder="نام محصول" oninput="pick()"><datalist id="nl"></datalist>
+<div class="r"><input id="in_c" inputmode="decimal" oninput="ths(this)" placeholder="قیمت تمام‌شده (هر کیلو یا هر عدد)"><input id="in_s" inputmode="decimal" oninput="ths(this)" placeholder="قیمت فروش (هر کیلو یا هر عدد)"></div>
+<div id="wr"><div class="r"><input id="in_w" inputmode="decimal" placeholder="مقدار"><select id="in_u"><option value="g">گرم<option value="kg">کیلوگرم<option value="n">تعداد</select></div><input id="in_d" readonly onclick="cal(this)" placeholder="تاریخ ورود"><label class="k"><input type="checkbox" id="in_k" onchange="$('#in_ed').hidden=!this.checked">انقضا دارد</label><input id="in_ed" inputmode="numeric" placeholder="تعداد روز تا انقضا (از تاریخ ثبت)" hidden></div>
+<div class="e" id="in_e"></div><button onclick="saveIn()" id="in_b">ثبت ورود</button><button class="s" id="in_x" onclick="cancelE()" hidden>انصراف از ویرایش</button></div>
+<div id="il"></div></section>
+
+<section id="t1"><div class="card">
+<select id="sa_g" onchange="opts()"></select><select id="sa_s" onchange="pv()"></select>
+<div class="r"><input id="sa_w" inputmode="decimal" placeholder="مقدار" oninput="pv()"><select id="sa_u" onchange="pv()"></select></div>
+<div class="m" id="sa_i"></div>
+<label class="k"><input type="checkbox" id="sa_k" onchange="pv()">تخفیف</label>
+<input id="sa_p" inputmode="decimal" placeholder="مبلغ تخفیف (کسر از قیمت هر کیلو یا هر عدد)" oninput="ths(this);pv()" hidden>
+<input id="sa_d" readonly onclick="cal(this)" placeholder="تاریخ"><div id="sa_t"></div><div class="e" id="sa_e"></div><button onclick="sell()">ثبت فروش</button></div>
+<div id="sl"></div></section>
+
+<section id="t2"><div class="card">
+<select id="ex_t" onchange="pv()"><option value="x">هزینه<option value="w">ضایعات</select>
+<div id="xh"><input id="ex_x" placeholder="توضیح"><input id="ex_a" inputmode="decimal" oninput="ths(this)" placeholder="مبلغ (تومان)"></div>
+<div id="xw"><select id="wa_g" onchange="opts()"></select><select id="wa_s" onchange="pv()"></select>
+<div class="r"><input id="wa_w" inputmode="decimal" placeholder="مقدار" oninput="pv()"><select id="wa_u" onchange="pv()"></select></div><div id="wa_t" class="x"></div></div>
+<input id="ex_d" readonly onclick="cal(this)" placeholder="تاریخ"><div class="e" id="ex_e"></div><button onclick="xsave()">ثبت</button></div>
+<div id="xl"></div></section>
+
+<section id="t3"><div class="ch" id="pc"></div><div class="card" id="rt"></div><div id="rs"></div></section>
+
+<section id="t4"><div class="card"><b>پشتیبان‌گیری و انتقال اطلاعات</b>
+<div class="m">اطلاعات فقط روی همین دستگاه ذخیره می‌شود. برای ایمنی و انتقال به دستگاه دیگر، فایل پشتیبان بگیرید و روی دستگاه دیگر وارد کنید.</div><div id="lb" class="m"></div>
+<button onclick="exp()">دریافت فایل پشتیبان</button>
+<input type="file" accept=".json,application/json" onchange="imp(this)"><div class="m">وارد کردن: فایل پشتیبان را انتخاب کنید (با اطلاعات فعلی ادغام می‌شود).</div>
+<button class="s" onclick="$('#bk').hidden=0;$('#bk').value=JSON.stringify(S)">نمایش متن پشتیبان (برای کپی)</button>
+<textarea id="bk" rows="4" hidden placeholder="متن پشتیبان را اینجا بچسبانید"></textarea><button class="s" onclick="impT()">وارد کردن از متن</button>
+<div class="e" id="bm"></div></div></section>
+
+<section id="t5" class="on"></section><section id="t6"><div class="card"><select id="h_t" onchange="hr(1)"><option value="a">فروش<option value="x">مخارج و ضایعات</select><input id="h_q" placeholder="جستجو در نام محصول یا توضیح" oninput="hr(1)"><div class="r"><input id="h_a" readonly onclick="cal(this)" placeholder="از تاریخ" oninput="hr(1)"><input id="h_b" readonly onclick="cal(this)" placeholder="تا تاریخ" oninput="hr(1)"></div><button class="s" onclick="$('#h_a').value=$('#h_b').value='';hr(1)">پاک کردن فیلتر تاریخ</button></div><div id="hl"></div></section><div id="cl" hidden onclick="if(event.target==this)this.hidden=1"></div><div id="xd" hidden></div>
+<script>
+const $=s=>document.querySelector(s),F='۰۱۲۳۴۵۶۷۸۹',KEY='shirini_v2',LB='shirini_lb',GR=['شیرینی','شکلات','کیک','متفرقه'],UM={g:1,kg:1000,n:1},M=[['🏠','صفحه اصلی',5],['📦','موجودی',0],['🛒','فروش',1],['💸','مخارج',2],['🗂','سابقه',6],['📊','گزارش',3],['💾','پشتیبان‌گیری',4]],GI={'شیرینی':'🍰','شکلات':'🍫','کیک':'🎂','متفرقه':'🧁'};
+const fa=s=>String(s).replace(/\d/g,d=>F[d]);
+const N=s=>{s=String(s).replace(/[۰-۹]/g,c=>F.indexOf(c)).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[,٬\s]/g,'');return s===''?NaN:+s};
+const money=v=>fa(Math.round(v).toLocaleString('en-US')).replace(/,/g,'٬'),num=v=>fa(+v.toFixed(3)).replace('.','٫');
+const wt=g=>g>=1000?num(g/1000)+' کیلوگرم':num(g)+' گرم';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fc=(s,q)=>s&&s.unit=='n'?q:q/1000,qt=(s,q)=>s&&s.unit=='n'?num(q)+' عدد':wt(q),un=s=>s.unit=='n'?'عدد':'کیلو';
+function g2j(y,m,d){const a=[0,31,59,90,120,151,181,212,243,273,304,334],y2=m>2?y+1:y;let n=355666+365*y+~~((y2+3)/4)-~~((y2+99)/100)+~~((y2+399)/400)+d+a[m-1],j=-1595+33*~~(n/12053);n%=12053;j+=4*~~(n/1461);n%=1461;if(n>365){j+=~~((n-1)/365);n=(n-1)%365}return n<186?[j,1+~~(n/31),1+n%31]:[j,7+~~((n-186)/30),1+(n-186)%30]}
+function j2g(y,m,d){y+=1595;let n=-355668+365*y+~~(y/33)*8+~~(((y%33)+3)/4)+d+(m<7?(m-1)*31:(m-7)*30+186),g=400*~~(n/146097);n%=146097;if(n>36524){n--;g+=100*~~(n/36524);n%=36524;if(n>=365)n++}g+=4*~~(n/1461);n%=1461;if(n>365){g+=~~((n-1)/365);n=(n-1)%365}let e=n+1;const s=[0,31,(g%4==0&&g%100!=0)||g%400==0?29:28,31,30,31,30,31,31,30,31,30,31];let k=0;while(k<13&&e>s[k]){e-=s[k];k++}return[g,k,e]}
+const ED=(y,m,d)=>Date.UTC(y,m-1,d)/864e5;const now=new Date();let TD=ED(now.getFullYear(),now.getMonth()+1,now.getDate());
+const toJ=e=>{const D=new Date(e*864e5);return g2j(D.getUTCFullYear(),D.getUTCMonth()+1,D.getUTCDate())};
+const fd=e=>{const[y,m,d]=toJ(e);return fa(y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0'))};
+function pd(s){const p=String(s).replace(/[۰-۹]/g,c=>F.indexOf(c)).split(/[\/\-.]/).map(Number);if(p.length!=3||p.some(isNaN))return null;const[y,m,d]=p;if(m<1||m>12||d<1||d>(m<7?31:30)||y<1300||y>1700)return null;const[a,b,c]=j2g(y,m,d);return ED(a,b,c)}
+
+let S={s:{},a:{},w:{},x:{},p:{},n:''},E=null,P='all',HP='month',OPV=0,T=0;
+const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('#bd').textContent='⚠ ذخیره‌سازی دستگاه پر است یا مسدود شده؛ همین حالا پشتیبان بگیرید.'}};
+function load(o){let n=0;['s','a','w','x','p'].forEach(t=>Object.values(o&&o[t]||{}).forEach(x=>{if(!x||!x.id)return;x.t=t;if(x.q==null&&x.g!=null)x.q=x.g;if(t=='s'){x.grp=x.grp||GR[0];x.unit=x.unit||'w'}if(t=='p'&&x.rem==null)x.rem=x.q;S[t][x.id]=x;n++}));if(o&&typeof o.n=='string')S.n=o.n;saveL();return n}
+try{load(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const put=o=>{S[o.t][o.id]=o;saveL()},rm=(t,id)=>{delete S[t][id];saveL()};
+const sw=()=>Object.values(S.s).sort((a,b)=>a.name.localeCompare(b.name,'fa')),vs=()=>sw().filter(s=>!s.h),ls=t=>Object.values(S[t]).sort((a,b)=>b.d-a.d);
+function bd(){$('#sh').textContent=S.n||'';const sn=$('#sn');if(sn&&document.activeElement!=sn)sn.value=S.n||'';const l=+localStorage.getItem(LB)||0,dd=l?~~((Date.now()-l)/864e5):null;$('#bd').textContent=dd===null?'⚠ هنوز پشتیبان نگرفته‌اید (از منو، «پشتیبان‌گیری»)':dd>7?'⚠ آخرین پشتیبان '+fa(dd)+' روز پیش بوده':'';$('#lb').textContent=l?'آخرین پشتیبان: '+fd(~~(l/864e5)):''}
+function dr(o){$('#dr').classList.toggle('on',!!o);$('#bg').hidden=!o}
+function tab(i){T=i;document.querySelectorAll('section').forEach((s,k)=>s.classList.toggle('on',k==i));{const m=M.find(x=>x[2]==i);$('#ti').textContent=m[0]+' '+m[1]}dr(0);refresh()}
+function ths(el){const v=String(el.value).replace(/[۰-۹]/g,c=>F.indexOf(c)).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[^\d.]/g,''),[a,...b]=v.split('.');el.value=a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b.length?'.'+b.join(''):'')}
+const thv=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function pick(){const s=sw().find(x=>x.grp==$('#in_g').value&&x.name==$('#in_n').value.trim());if(s&&!E){$('#in_s').value=thv(s.sale);if(s.unit=='n')$('#in_u').value='n';else if($('#in_u').value=='n')$('#in_u').value='g'}}
+function saveIn(){const g=$('#in_g').value,n=$('#in_n').value.trim(),c=N($('#in_c').value),sp=N($('#in_s').value),er=m=>($('#in_e').textContent=m,0);
+ if(!n)return er('نام محصول را وارد کنید');if(!(c>0))return er('قیمت تمام‌شده نامعتبر است');const ex=sw().find(x=>x.grp==g&&x.name==n&&x.id!=E);
+ if(E){if(ex)return er('این محصول قبلاً در این گروه ثبت شده');if(!(sp>0))return er('قیمت فروش نامعتبر است');put({...S.s[E],grp:g,name:n,cost:c,sale:sp});cancelE();return refresh()}
+ const u=$('#in_u').value,ty=u=='n'?'n':'w',q=N($('#in_w').value)*UM[u],d=pd($('#in_d').value),kx=$('#in_k').checked,dy=N($('#in_ed').value);
+ if(!(q>0))return er('مقدار نامعتبر است');if(kx&&!(dy>0))return er('تعداد روز تا انقضا را وارد کنید');if(d==null)return er('تاریخ نامعتبر است (نمونه: ۱۴۰۵/۰۹/۲۵)');if(!ex&&!(sp>0))return er('قیمت فروش را وارد کنید');
+ let id;if(ex){id=ex.id;if(ex.unit!=ty)return er('این محصول با واحد '+(ex.unit=='n'?'تعداد':'وزن')+' ثبت شده است');const t=ex.q+q;put({...ex,cost:(fc(ex,ex.q)*ex.cost+fc(ex,q)*c)/fc(ex,t),sale:sp>0?sp:ex.sale,q:t,h:0,ld:Math.max(ex.ld||0,d)})}
+ else{id=uid();put({t:'s',id,grp:g,name:n,unit:ty,cost:c,sale:sp,q,ld:d})}put({t:'p',id:uid(),sw:id,q,c,d,ts:Date.now(),rem:q,ex:kx?d+dy:null});$('#in_k').checked=false;$('#in_ed').hidden=1;$('#in_ed').value='';
+ ['n','c','s','w'].forEach(k=>$('#in_'+k).value='');$('#in_e').textContent='';refresh()}
+function editS(id){E=id;const s=S.s[id];$('#in_g').value=s.grp;$('#in_n').value=s.name;$('#in_c').value=thv(s.cost);$('#in_s').value=thv(s.sale);$('#wr').hidden=1;$('#in_x').hidden=0;$('#ft').textContent='ویرایش محصول';$('#in_b').textContent='ذخیره ویرایش';scrollTo(0,0)}
+function addTo(id){cancelE();const s=S.s[id];$('#in_g').value=s.grp;$('#in_n').value=s.name;$('#in_s').value=thv(s.sale);$('#in_u').value=s.unit=='n'?'n':'g';scrollTo(0,0);$('#in_c').focus()}
+function cancelE(){E=null;['n','c','s'].forEach(k=>$('#in_'+k).value='');$('#wr').hidden=0;$('#in_x').hidden=1;$('#ft').textContent='ورود محصول به مغازه';$('#in_b').textContent='ثبت ورود'}
+function sell(){const s=S.s[$('#sa_s').value],q=N($('#sa_w').value)*UM[$('#sa_u').value]||0,k=$('#sa_k').checked,ds=k?N($('#sa_p').value):0,d=pd($('#sa_d').value),er=m=>($('#sa_e').textContent=m,0);
+ if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(k&&!(ds>=0))return er('مبلغ تخفیف نامعتبر است');const p=s.sale-(ds||0);
+ if(!(p>0))return er('تخفیف بیشتر از قیمت است');if(d==null)return er('تاریخ نامعتبر است');if(q>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)));
+ put({t:'a',id:uid(),sw:s.id,q,p,ds:ds||0,tot:fc(s,q)*p,cg:fc(s,q)*s.cost,d,bt:take(s,q)});put({...s,q:Math.max(0,s.q-q)});$('#sa_w').value=$('#sa_p').value='';$('#sa_k').checked=false;$('#sa_e').textContent='';refresh()}
+function xsave(){const d=pd($('#ex_d').value),er=m=>($('#ex_e').textContent=m,0);if(d==null)return er('تاریخ نامعتبر است');
+ if($('#ex_t').value=='x'){const a=N($('#ex_a').value),t=$('#ex_x').value.trim();if(!t)return er('توضیح را وارد کنید');if(!(a>0))return er('مبلغ نامعتبر است');put({t:'x',id:uid(),desc:t,amt:a,d});$('#ex_x').value=$('#ex_a').value=''}
+ else{const s=S.s[$('#wa_s').value],q=N($('#wa_w').value)*UM[$('#wa_u').value]||0;if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(q>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)));
+  put({t:'w',id:uid(),sw:s.id,q,loss:fc(s,q)*s.cost,d,bt:take(s,q)});put({...s,q:Math.max(0,s.q-q)});$('#wa_w').value=''}
+ $('#ex_e').textContent='';refresh()}
+function del(t,id){const o=S[t][id],s=S.s[o.sw];if(s)put({...s,q:s.q+o.q});(o.bt||[]).forEach(([i,u])=>{const b=S.p[i];if(b)put({...b,rem:b.rem+u})});rm(t,id);refresh()}
+const cf=(b,f)=>{if(b.dataset.c)return f();b.dataset.c=1;b.textContent='تأیید؟';setTimeout(()=>{b.dataset.c='';b.textContent='🗑'},3000)};
+const nm=id=>S.s[id]?esc(S.s[id].name):'؟';
+function fillU(id,s){const e=$('#'+id),ty=s&&s.unit=='n'?'n':'w';if(e.dataset.ty!=ty){e.dataset.ty=ty;e.innerHTML=ty=='n'?'<option value="n">عدد':'<option value="g">گرم<option value="kg">کیلوگرم'}}
+function pv(){const s=S.s[$('#sa_s').value],w=S.s[$('#wa_s').value],k=$('#sa_k').checked;fillU('sa_u',s);fillU('wa_u',w);$('#sa_p').hidden=!k;$('#xh').hidden=$('#ex_t').value!='x';$('#xw').hidden=$('#ex_t').value=='x';
+ const q=N($('#sa_w').value)*UM[$('#sa_u').value]||0,p=s?s.sale-(k?N($('#sa_p').value)||0:0):0;$('#sa_i').textContent=s?'قیمت: '+money(s.sale)+' تومان / '+un(s):'';
+ $('#sa_t').innerHTML=s&&q>0&&p>0?'<b>مبلغ کل: '+money(fc(s,q)*p)+' تومان</b>'+(k?'<div class="m">قیمت پس از تخفیف: '+money(p)+' تومان / '+un(s)+'</div>':''):'';
+ const h=N($('#wa_w').value)*UM[$('#wa_u').value]||0;$('#wa_t').innerHTML=w&&h>0?'<b>ضرر: '+money(fc(w,h)*w.cost)+' تومان</b>':''}
+function opts(){['sa','wa'].forEach(k=>{const g=$('#'+k+'_g'),e=$('#'+k+'_s'),v=e.value,a=sw().filter(s=>s.grp==g.value&&av(s)>1e-4);e.innerHTML=a.length?a.map(s=>`<option value="${s.id}">${esc(s.name)} (${qt(s,av(s))})`).join(''):'<option value="">محصولی با موجودی در این گروه نیست';if(a.some(s=>s.id==v))e.value=v});
+ $('#nl').innerHTML=sw().filter(s=>s.grp==$('#in_g').value).map(s=>`<option value="${esc(s.name)}">`).join('');pv()}
+function refresh(){bd();const a=vs();
+ const gv=g=>a.filter(s=>s.grp==g).reduce((t,s)=>t+fc(s,s.q)*s.cost,0);
+ $('#iv').innerHTML='<div class="sp"><span>تعداد محصولات ثبت‌شده</span><b>'+fa(a.length)+'</b></div><details'+(OPV?' open':'')+' ontoggle="OPV=this.open"><summary class="sp"><span>ارزش موجودی ▾</span><b>'+money(a.reduce((t,s)=>t+fc(s,s.q)*s.cost,0))+' تومان</b></summary>'+GR.map(g=>'<div class="sp m"><span>'+GI[g]+' '+g+'</span><span>'+money(gv(g))+' تومان</span></div>').join('')+'</details>';
+ $('#il').innerHTML=GR.map(g=>{const b=a.filter(s=>s.grp==g);return b.length?'<h3>'+GI[g]+' '+g+'</h3>'+b.map(s=>`<div class="card sp"><div><b>${esc(s.name)}</b><br>موجودی: ${qt(s,av(s))}<div class="m">تمام‌شده ${money(s.cost)} · فروش ${money(s.sale)} تومان/${un(s)}${s.ld?' · آخرین ورود '+fd(s.ld):''}</div>${exl(s)}${hist(s)}</div><div>${s.q<=1e-4?`<button class="i" onclick="cf(this,()=>hide('${s.id}'))">🗑</button>`:''}<button class="i" onclick="addTo('${s.id}')">➕</button><button class="i" onclick="editS('${s.id}')">✏️</button></div></div>`).join(''):''}).join('')||'<div class="m">هنوز محصولی ثبت نشده است.</div>';
+ $('#sl').innerHTML='<h3>آخرین فروش‌ها</h3>'+(ls('a').slice(0,50).map(x=>`<div class="card sp"><div><b>${nm(x.sw)}</b><div>فروش واحد: ${qt(S.s[x.sw],x.q)}</div><div>مبلغ: ${money(x.tot)} تومان</div><div class="m">قیمت هر واحد: ${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''} · ${fd(x.d)}</div><span class="${x.tot>=x.cg?'g':'x'}">سود: ${money(x.tot-x.cg)} تومان</span></div><button class="i" onclick="cf(this,()=>del('a','${x.id}'))">🗑</button></div>`).join('')||'<div class="m">هنوز فروشی ثبت نشده است.</div>');
+ const W=ls('w'),X=ls('x'),L=[...W.map(o=>({...o,k:'w'})),...X.map(o=>({...o,k:'x'}))].sort((a,b)=>b.d-a.d).slice(0,60);
+ $('#xl').innerHTML='<div class="card"><div class="sp"><span>جمع هزینه‌ها</span><b class="x">'+money(X.reduce((t,o)=>t+o.amt,0))+' تومان</b></div><div class="sp"><span>جمع ضرر ضایعات</span><b class="x">'+money(W.reduce((t,o)=>t+o.loss,0))+' تومان</b></div></div>'+L.map(o=>`<div class="card sp"><div>${o.k=='x'?'<b>هزینه:</b> '+esc(o.desc)+'<div class="x">مبلغ: '+money(o.amt)+' تومان</div><div class="m">'+fd(o.d)+'</div>':'<b>ضایعات:</b> '+nm(o.sw)+'<div>واحد: '+qt(S.s[o.sw],o.q)+'</div><div class="x">مبلغ ضرر: '+money(o.loss)+' تومان</div><div class="m">'+fd(o.d)+'</div>'}</div><button class="i" onclick="cf(this,()=>del('${o.k}','${o.id}'))">🗑</button></div>`).join('');
+ opts();if(T==3)report();if(T==5)home();if(T==6)hr()}
+function report(){$('#pc').innerHTML=[['all','همه'],['day','امروز'],['month','این ماه']].map(([k,l])=>`<button class="${P==k?'':'off'}" onclick="P='${k}';report()">${l}</button>`).join('');
+ const[jy,jm]=toJ(TD),f=P=='all'?-1e9:P=='day'?TD:ED(...j2g(jy,jm,1)),A=ls('a').filter(x=>x.d>=f),W=ls('w').filter(x=>x.d>=f),X=ls('x').filter(x=>x.d>=f);
+ const R=sw().map(s=>{const a=A.filter(x=>x.sw==s.id),w=W.filter(x=>x.sw==s.id),q=(l,k)=>l.reduce((t,x)=>t+x[k],0);return{s,sg:q(a,'q'),rev:q(a,'tot'),cg:q(a,'cg'),wg:q(w,'q'),wl:q(w,'loss')}});
+ const T2=k=>R.reduce((t,r)=>t+r[k],0),ex=X.reduce((t,o)=>t+o.amt,0),pr=T2('rev')-T2('cg')-T2('wl')-ex,c=v=>v>=0?'g':'x';
+ $('#rt').innerHTML=`<div class="sp"><span>میزان فروش</span><b>${money(T2('rev'))}</b></div><div class="sp"><span>بهای تمام‌شده فروش‌ها</span><b>${money(T2('cg'))}</b></div><div class="sp"><span>ضرر ضایعات</span><b class="x">${money(T2('wl'))}</b></div><div class="sp"><span>هزینه‌ها</span><b class="x">${money(ex)}</b></div><div class="sp"><b>سود خالص (تومان)</b><b class="${c(pr)}">${money(pr)}</b></div><div class="m">سود خالص = میزان فروش − بهای تمام‌شده − ضایعات − هزینه‌ها</div>`;
+ $('#rs').innerHTML=R.map(r=>{const p=r.rev-r.cg-r.wl;return`<div class="card"><b>${esc(r.s.name)}</b> <span class="m">${r.s.grp}</span><div class="sp"><span>موجودی فعلی</span>${qt(r.s,r.s.q)}</div><div class="sp"><span>فروش</span>${qt(r.s,r.sg)} — ${money(r.rev)}</div><div class="sp"><span>ضایعات</span><span class="x">${qt(r.s,r.wg)} — ${money(r.wl)}</span></div><div class="sp"><b>سود</b><b class="${c(p)}">${money(p)}</b></div></div>`}).join('')}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='shirini-backup-'+TD+'.json';document.body.append(a);a.click();a.remove();try{localStorage.setItem(LB,Date.now())}catch(e){}$('#bm').textContent='فایل پشتیبان ساخته شد؛ آن را در جای امن (مثلاً فضای ابری شخصی یا رایانه) نگه دارید.';bd()}
+function impT(s){try{const n=load(JSON.parse(s||$('#bk').value));$('#bm').textContent=fa(n)+' مورد وارد شد.';refresh()}catch(e){$('#bm').textContent='فایل یا متن پشتیبان معتبر نیست.'}}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>impT(r.result);r.readAsText(f);i.value=''}
+const exb=s=>Object.values(S.p).filter(p=>p.sw==s.id&&p.ex!=null&&TD>=p.ex&&p.rem>1e-9),exq=s=>exb(s).reduce((t,p)=>t+p.rem,0),av=s=>Math.max(0,s.q-exq(s));
+const exl=s=>exq(s)>1e-9?`<div class="x">⛔ منقضی‌شده: ${qt(s,exq(s))} <button class="s" style="width:auto;padding:2px 10px" onclick="mvAll('${s.id}')">انتقال به ضایعات</button></div>`:'';
+function take(s,q){const b=[];let r=q;Object.values(S.p).filter(p=>p.sw==s.id&&p.rem>1e-9&&!(p.ex!=null&&TD>=p.ex)).sort((a,c)=>(a.ex??1e9)-(c.ex??1e9)||a.d-c.d||(a.ts||0)-(c.ts||0)).forEach(p=>{if(r<=1e-9)return;const t=Math.min(p.rem,r);put({...p,rem:p.rem-t});b.push([p.id,t]);r-=t});return b}
+function mvW(id,qu){const p=S.p[id],s=p&&S.s[p.sw];if(!s||!(p.rem>1e-9))return;const q=p.rem;put({t:'w',id:uid(),sw:s.id,q,loss:fc(s,q)*s.cost,d:TD,bt:[[id,q]]});put({...p,rem:0});put({...S.s[s.id],q:Math.max(0,S.s[s.id].q-q)});if(!qu){refresh();chk()}}
+function mvAll(sid){Object.values(S.p).filter(p=>p.sw==sid&&p.ex!=null&&TD>=p.ex&&p.rem>1e-9).forEach(p=>mvW(p.id,1));refresh()}
+function dcl(id){put({...S.p[id],dc:1});refresh();chk()}
+function chk(){const n=new Date();TD=ED(n.getFullYear(),n.getMonth()+1,n.getDate());const p=Object.values(S.p).find(p=>p.ex!=null&&TD>=p.ex&&p.rem>1e-9&&!p.dc&&S.s[p.sw]),d=$('#xd');if(!p){d.hidden=1;return}const s=S.s[p.sw];
+ d.innerHTML=`<div class="cb"><b>⏰ انقضای محصول</b><p>${esc(s.name)} — حجم: ${qt(s,p.rem)}<br>تاریخ ورود: ${fd(p.d)} · تاریخ انقضا: ${fd(p.ex)} (گذشته است)</p><div>این مقدار به ضایعات منتقل شود؟</div><div class="r"><button onclick="mvW('${p.id}')">بله، انتقال به ضایعات</button><button class="s" onclick="dcl('${p.id}')">فعلاً نه</button></div><div class="m">در صورت «فعلاً نه»، این مقدار در موجودی به‌صورت جداگانه «منقضی‌شده» نمایش داده می‌شود و قابل فروش نیست.</div></div>`;d.hidden=0}
+const saleCard=x=>`<div class="card sp"><div><b>${nm(x.sw)}</b><div>فروش واحد: ${qt(S.s[x.sw],x.q)}</div><div>مبلغ: ${money(x.tot)} تومان</div><div class="m">قیمت هر واحد: ${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''} · ${fd(x.d)}</div><span class="${x.tot>=x.cg?'g':'x'}">سود: ${money(x.tot-x.cg)} تومان</span></div><button class="i" onclick="cf(this,()=>del('a','${x.id}'))">🗑</button></div>`;
+const expCard=o=>`<div class="card sp"><div>${o.k=='x'?'<b>هزینه:</b> '+esc(o.desc)+'<div class="x">مبلغ: '+money(o.amt)+' تومان</div>':'<b>ضایعات:</b> '+nm(o.sw)+'<div>واحد: '+qt(S.s[o.sw],o.q)+'</div><div class="x">مبلغ ضرر: '+money(o.loss)+' تومان</div>'}<div class="m">${fd(o.d)}</div></div><button class="i" onclick="cf(this,()=>del('${o.k}','${o.id}'))">🗑</button></div>`;
+let HN=50;
+function hr(r){if(r)HN=50;const t=$('#h_t').value,q=$('#h_q').value.trim(),a=pd($('#h_a').value),b=pd($('#h_b').value);
+ let L=t=='a'?ls('a'):[...ls('w').map(o=>({...o,k:'w'})),...ls('x').map(o=>({...o,k:'x'}))].sort((u,v)=>v.d-u.d);
+ L=L.filter(o=>(a==null||o.d>=a)&&(b==null||o.d<=b)&&(!q||(o.desc||(S.s[o.sw]?S.s[o.sw].name:'')).includes(q)));
+ const sm=L.reduce((c,o)=>c+(o.tot??o.amt??o.loss??0),0);
+ $('#hl').innerHTML='<div class="card sp"><span>تعداد: <b>'+fa(L.length)+'</b></span><span>جمع مبلغ: <b>'+money(sm)+' تومان</b></span></div>'+L.slice(0,HN).map(o=>t=='a'?saleCard(o):expCard(o)).join('')+(L.length>HN?'<button class="s" onclick="HN+=50;hr()">نمایش بیشتر ('+fa(L.length-HN)+' مورد باقی‌مانده)</button>':'')+(L.length?'':'<div class="m">موردی پیدا نشد.</div>')}
+const hist=s=>{const h=Object.values(S.p).filter(p=>p.sw==s.id).sort((a,b)=>b.d-a.d||(b.ts||0)-(a.ts||0)).slice(0,4);return h.length?'<details class="m"><summary>آخرین ورودها (حداکثر ۴)</summary>'+h.map(p=>'<div>'+fd(p.d)+' · '+qt(s,p.q)+' · '+money(p.c)+' تومان/'+un(s)+(p.ex!=null?' · انقضا '+fd(p.ex):'')+'</div>').join('')+'</details>':''};
+function hide(id){put({...S.s[id],h:1});refresh()}
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];let CE,CY,CM;
+function cal(el){CE=el;const e=pd(el.value);[CY,CM]=toJ(e==null?TD:e);cr()}
+function cm(d){CM+=d;if(CM>12){CM=1;CY++}if(CM<1){CM=12;CY--}cr()}
+function cp(e){CE.value=fd(e);$('#cl').hidden=1;CE.dispatchEvent(new Event('input'))}
+function cr(){const st=ED(...j2g(CY,CM,1)),n=(CM==12?ED(...j2g(CY+1,1,1)):ED(...j2g(CY,CM+1,1)))-st,off=(new Date(st*864e5).getUTCDay()+1)%7,sl=pd(CE.value);let d='';for(let i=1;i<=n;i++){const e=st+i-1;d+=`<button class="${e==sl?'sel':e==TD?'t':''}" onclick="cp(${e})">${fa(i)}</button>`}
+ $('#cl').innerHTML='<div class="cb"><div class="sp"><button class="i" onclick="cm(-1)">›</button><b>'+MN[CM-1]+' '+fa(CY)+'</b><button class="i" onclick="cm(1)">‹</button></div><div class="cg">'+'شیدسچپج'.split('').map(x=>'<span class="m">'+x+'</span>').join('')+'<i></i>'.repeat(off)+d+'</div><div class="r"><button class="s" onclick="cp(TD)">امروز</button><button class="s" onclick="$(\'#cl\').hidden=1">بستن</button></div></div>';$('#cl').hidden=0}
+const COL=['#b5446e','#e8a33d','#4a8fd4','#3aa57a','#8a63c7','#8d8d8d'];
+function pie(a){const t=a.reduce((s,x)=>s+x[1],0);if(!(t>0))return'<div class="m">هنوز داده‌ای برای نمایش نیست.</div>';let o=0;
+ const sl=a.map((x,i)=>{const p=x[1]/t*100,c=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${COL[i%6]}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-o}" transform="rotate(-90 21 21)"/>`;o+=p;return c}).join('');
+ return`<div class="r" style="align-items:center"><svg viewBox="0 0 42 42" width="130" style="flex:none">${sl}</svg><div>${a.map((x,i)=>`<div><span style="color:${COL[i%6]}">●</span> ${esc(x[0])} <b>${fa(Math.round(x[1]/t*100))}٪</b></div>`).join('')}</div></div>`}
+function bars(a){const m=Math.max(...a.map(x=>Math.abs(x[1])),1);return a.map(x=>`<div class="m">${esc(x[0])}</div><div style="display:flex;align-items:center;gap:6px"><div style="height:14px;border-radius:4px;width:${Math.max(2,Math.abs(x[1])/m*60)}%;background:var(${x[1]<0?'--r':'--g'})"></div><b class="${x[1]<0?'x':'g'}">${money(x[1])}</b></div>`).join('')||'<div class="m">هنوز داده‌ای برای نمایش نیست.</div>'}
+function home(){const[jy,jm]=toJ(TD),f=HP=='all'?-1e9:ED(...j2g(jy,jm,1)),A=ls('a').filter(x=>x.d>=f),W=ls('w').filter(x=>x.d>=f);
+ const R=sw().map(s=>{const a=A.filter(x=>x.sw==s.id),w=W.filter(x=>x.sw==s.id),r=a.reduce((t,x)=>t+x.tot,0),c=a.reduce((t,x)=>t+x.cg,0),l=w.reduce((t,x)=>t+x.loss,0);return{n:s.name,g:s.grp,rev:r,pr:r-c-l,on:r>0||l>0}}).filter(x=>x.on);
+ const gp=GR.map(g=>[GI[g]+' '+g,R.filter(x=>x.g==g).reduce((t,x)=>t+x.rev,0)]).filter(x=>x[1]>0),tp=[...R].sort((a,b)=>b.rev-a.rev).filter(x=>x.rev>0),t5=tp.slice(0,5).map(x=>[x.n,x.rev]),ot=tp.slice(5).reduce((t,x)=>t+x.rev,0);if(ot>0)t5.push(['سایر',ot]);
+ const P2=R.filter(x=>x.pr>=0).sort((a,b)=>b.pr-a.pr),N2=R.filter(x=>x.pr<0).sort((a,b)=>a.pr-b.pr),neg=N2.length>0,nb=neg?5:Math.min(5,Math.ceil(P2.length/2)),best=P2.slice(0,nb).map(x=>[x.n,x.pr]),low=neg?N2.slice(0,5):P2.slice(nb).reverse().slice(0,5),
+ ch='<div class="ch">'+[['month','این ماه'],['all','کلی']].map(([k,l])=>`<button class="${HP==k?'':'off'}" onclick="HP='${k}';home()">${l}</button>`).join('')+'</div>';
+ $('#t5').innerHTML=`<div class="card"><b>🏪 ${esc(S.n||'فروشگاه من')}</b>${S.n?'':'<div class="m">نام فروشگاه را از بالای منو وارد کنید.</div>'}</div>${ch}<div class="card"><h3>🍰 سهم فروش گروه‌ها</h3>${pie(gp)}</div><div class="card"><h3>🏆 سهم ۵ محصول پرفروش از کل فروش</h3>${pie(t5)}</div><div class="card"><h3>💰 ۵ محصول با بیشترین سود عملیاتی</h3>${bars(best)}</div><div class="card"><h3>${neg?'⚠️ بیشترین ضرر و کمترین سود (۵ محصول)':'🔻 ۵ محصول کم‌سودتر'}</h3>${bars(low.map(x=>[x.n,x.pr]))}</div><div class="m">سود عملیاتی هر محصول = سود فروش − ضرر ضایعات همان محصول</div>`}
+$('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button onclick="tab(${m[2]})">${m[0]} ${m[1]}</button>`).join('');
+['in_g','sa_g','wa_g'].forEach(k=>$('#'+k).innerHTML=GR.map(g=>'<option>'+g).join(''));['in_d','sa_d','ex_d'].forEach(k=>$('#'+k).value=fd(TD));
+tab(5);chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
