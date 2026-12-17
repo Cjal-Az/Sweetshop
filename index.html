@@ -19,6 +19,7 @@ label.k{display:flex;align-items:center;gap:8px}label.k input{width:auto}
 #dr button{background:none;color:var(--t);text-align:right;padding:12px 8px;border-bottom:1px solid var(--b);border-radius:0}#dr button.on{color:var(--p);font-weight:700}
 #bg{position:fixed;inset:0;background:#0006;z-index:4}
 #cl,#xd,#ed{position:fixed;inset:0;background:#0006;z-index:6;display:flex;align-items:center;justify-content:center}#cl[hidden],#xd[hidden],#ed[hidden]{display:none}.cb{max-height:90vh;overflow:auto;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;width:min(330px,92vw)}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cg button{padding:8px 0;background:none;color:var(--t);margin:0}.cg button.sel{background:var(--p);color:#fff}.cg button.t{border:1px solid var(--p)}summary{cursor:pointer}
+.wn{background:color-mix(in srgb,var(--r) 12%,var(--c));border:1px solid var(--r);color:var(--t);border-radius:12px;padding:8px 12px;cursor:pointer;margin:6px 0;font-size:13px}
 </style><style>
 :root{--tint:#b5446e1a;--sh:0 2px 12px #b5446e14;--g1:#d4608a;--g2:#9c3260}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tint:#e87aa02b;--sh:none;--g1:#a8456b;--g2:#6e2a47}}
@@ -70,11 +71,11 @@ button{border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2))
 
 <section id="t4"><div class="card"><b>پشتیبان‌گیری و انتقال اطلاعات</b>
 <div class="m">اطلاعات فقط روی همین دستگاه ذخیره می‌شود. برای ایمنی و انتقال به دستگاه دیگر، فایل پشتیبان بگیرید و روی دستگاه دیگر وارد کنید.</div><div id="lb" class="m"></div>
-<button onclick="exp()">دریافت فایل پشتیبان</button>
+<div id="st" class="m"></div><button onclick="shr()">ارسال / ذخیره‌ی فایل پشتیبان</button><button class="s" onclick="exp()">فقط دانلود فایل پشتیبان</button>
 <input type="file" accept=".json,application/json" onchange="imp(this)"><div class="m">وارد کردن: فایل پشتیبان را انتخاب کنید (با اطلاعات فعلی ادغام می‌شود).</div>
 <button class="s" onclick="$('#bk').hidden=0;$('#bk').value=JSON.stringify(S)">نمایش متن پشتیبان (برای کپی)</button>
 <textarea id="bk" rows="4" hidden placeholder="متن پشتیبان را اینجا بچسبانید"></textarea><button class="s" onclick="impT()">وارد کردن از متن</button>
-<div class="e" id="bm"></div></div></section>
+<div class="e" id="bm"></div></div><div class="card"><b>نسخه‌های خودکار داخلی</b><div class="m">برنامه هر روز و پیش از حذف یا وارد کردن اطلاعات، یک نسخه‌ی داخلی نگه می‌دارد (حداکثر ۱۲ نسخه). اگر چیزی را اشتباه حذف کردید از اینجا برگردانید. این نسخه‌ها جایگزین فایل پشتیبان بیرونی نیستند.</div><div id="sn2"></div></div></section>
 
 <section id="t5" class="on"></section><section id="t6"><div class="card"><select id="h_t" onchange="hr(1)"><option value="a">فروش<option value="x">مخارج و ضایعات</select><input id="h_q" placeholder="جستجو در نام محصول یا توضیح" oninput="hr(1)"><div class="r"><input id="h_a" readonly onclick="cal(this)" placeholder="از تاریخ" oninput="hr(1)"><input id="h_b" readonly onclick="cal(this)" placeholder="تا تاریخ" oninput="hr(1)"></div><button class="s" onclick="$('#h_a').value=$('#h_b').value='';hr(1)">پاک کردن فیلتر تاریخ</button></div><div id="hl"></div></section><div id="ed" hidden onclick="if(event.target==this)edX()"></div><div id="cl" hidden onclick="if(event.target==this)this.hidden=1"></div><div id="xd" hidden></div>
 <script>
@@ -93,13 +94,15 @@ const fd=e=>{const[y,m,d]=toJ(e);return fa(y+'/'+String(m).padStart(2,'0')+'/'+S
 function pd(s){const p=String(s).replace(/[۰-۹]/g,c=>F.indexOf(c)).split(/[\/\-.]/).map(Number);if(p.length!=3||p.some(isNaN))return null;const[y,m,d]=p;if(m<1||m>12||d<1||d>(m<7?31:30)||y<1300||y>1700)return null;const[a,b,c]=j2g(y,m,d);return ED(a,b,c)}
 
 let S={s:{},a:{},w:{},x:{},p:{},n:''},E=null,P='all',HP='month',OPV=0,T=0;
-const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('#bd').textContent='⚠ ذخیره‌سازی دستگاه پر است یا مسدود شده؛ همین حالا پشتیبان بگیرید.'}};
+let BOOT=1,DB=null,LSX=0,SV=0,svT=0,LSN=0,NOTE='',LT0=0;try{LT0=+localStorage.getItem(KEY+'_t')||0}catch(e){}
+setTimeout(()=>{BOOT=0},1500);
+function saveL(){if(BOOT)return;SV=Date.now();try{if(!LSX){localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_t',SV)}}catch(e){LSX=1}clearTimeout(svT);svT=setTimeout(()=>kvSet('state',{t:SV,j:JSON.stringify(S)}),400)}
 function load(o){let n=0;['s','a','w','x','p'].forEach(t=>Object.values(o&&o[t]||{}).forEach(x=>{if(!x||!x.id)return;x.t=t;if(x.q==null&&x.g!=null)x.q=x.g;if(t=='s'){x.grp=x.grp||GR[0];x.unit=x.unit||'w'}if(t=='p'&&x.rem==null)x.rem=x.q;S[t][x.id]=x;n++}));if(o&&typeof o.n=='string')S.n=o.n;saveL();return n}
 try{load(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const put=o=>{S[o.t][o.id]=o;saveL()},rm=(t,id)=>{delete S[t][id];saveL()};
 const sw=()=>Object.values(S.s).sort((a,b)=>a.name.localeCompare(b.name,'fa')),vs=()=>sw().filter(s=>!s.h),ls=t=>Object.values(S[t]).sort((a,b)=>b.d-a.d);
-function bd(){$('#sh').textContent=S.n||'';const sn=$('#sn');if(sn&&document.activeElement!=sn)sn.value=S.n||'';const l=+localStorage.getItem(LB)||0,dd=l?~~((Date.now()-l)/864e5):null;$('#bd').textContent=dd===null?'⚠ هنوز پشتیبان نگرفته‌اید (از منو، «پشتیبان‌گیری»)':dd>7?'⚠ آخرین پشتیبان '+fa(dd)+' روز پیش بوده':'';$('#lb').textContent=l?'آخرین پشتیبان: '+fd(~~(l/864e5)):''}
+function bd(){$('#sh').textContent=S.n||'';const sn=$('#sn');if(sn&&document.activeElement!=sn)sn.value=S.n||'';const l=+localStorage.getItem(LB)||0,dd=l?~~((Date.now()-l)/864e5):null;const w=NOTE||(LSX?'⚠ حافظه‌ی سریع دستگاه پر است؛ فقط نسخه‌ی داخلی ذخیره می‌شود. همین حالا پشتیبان بگیرید.':'')||(dd===null?'⚠ هنوز پشتیبان نگرفته‌اید؛ برای پشتیبان‌گیری اینجا را بزنید':dd>7?'⚠ آخرین پشتیبان '+fa(dd)+' روز پیش بوده؛ برای پشتیبان‌گیری اینجا را بزنید':''),bb=$('#bd');bb.textContent=w;bb.className=w?'wn':'m';bb.onclick=w?()=>tab(4):null;$('#lb').textContent=l?'آخرین پشتیبان: '+fd(~~(l/864e5)):''}
 function dr(o){$('#dr').classList.toggle('on',!!o);$('#bg').hidden=!o}
 function tab(i){T=i;document.querySelectorAll('section').forEach((s,k)=>s.classList.toggle('on',k==i));{const m=M.find(x=>x[2]==i);$('#ti').textContent=m[0]+' '+m[1];document.querySelectorAll('#dr .mi').forEach((b,k)=>b.classList.toggle('on',M[k][2]==i))}dr(0);refresh()}
 function ths(el){const v=String(el.value).replace(/[۰-۹]/g,c=>F.indexOf(c)).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[^\d.]/g,''),[a,...b]=v.split('.');el.value=a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b.length?'.'+b.join(''):'')}
@@ -125,7 +128,7 @@ function xsave(){const d=pd($('#ex_d').value),er=m=>($('#ex_e').textContent=m,0)
  else{const s=S.s[$('#wa_s').value],q=N($('#wa_w').value)*UM[$('#wa_u').value]||0;if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(q>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)));
   put({t:'w',id:uid(),sw:s.id,q,loss:fc(s,q)*s.cost,d,bt:take(s,q)});put({...s,q:Math.max(0,s.q-q)});$('#wa_w').value=''}
  $('#ex_e').textContent='';refresh()}
-function del(t,id){const o=S[t][id],s=S.s[o.sw];if(s)put({...s,q:s.q+o.q});(o.bt||[]).forEach(([i,u])=>{const b=S.p[i];if(b)put({...b,rem:b.rem+u})});rm(t,id);refresh()}
+function del(t,id){snap('قبل از حذف رکورد');const o=S[t][id],s=S.s[o.sw];if(s)put({...s,q:s.q+o.q});(o.bt||[]).forEach(([i,u])=>{const b=S.p[i];if(b)put({...b,rem:b.rem+u})});rm(t,id);refresh()}
 const cf=(b,f)=>{if(b.dataset.c)return f();b.dataset.c=1;b.textContent='تأیید؟';setTimeout(()=>{b.dataset.c='';b.textContent='🗑'},3000)};
 const nm=id=>S.s[id]?esc(S.s[id].name):'؟';
 function fillU(id,s){const e=$('#'+id),ty=s&&s.unit=='n'?'n':'w';if(e.dataset.ty!=ty){e.dataset.ty=ty;e.innerHTML=ty=='n'?'<option value="n">عدد':'<option value="g">گرم<option value="kg">کیلوگرم'}}
@@ -142,7 +145,7 @@ function refresh(){bd();const a=vs();
  $('#sl').innerHTML='<h3>آخرین فروش‌ها</h3>'+(ls('a').slice(0,50).map(x=>`<div class="card sp"><div><b>${nm(x.sw)}</b><div>فروش واحد: ${qt(S.s[x.sw],x.q)}</div><div>مبلغ: ${money(x.tot)} تومان</div><div class="m">قیمت هر واحد: ${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''} · ${fd(x.d)}</div><span class="${x.tot>=x.cg?'g':'x'}">سود: ${money(x.tot-x.cg)} تومان</span></div><div style="white-space:nowrap"><button class="i" onclick="edR('a','${x.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('a','${x.id}'))">🗑</button></div></div>`).join('')||'<div class="m">هنوز فروشی ثبت نشده است.</div>');
  const W=ls('w'),X=ls('x'),L=[...W.map(o=>({...o,k:'w'})),...X.map(o=>({...o,k:'x'}))].sort((a,b)=>b.d-a.d).slice(0,60);
  $('#xl').innerHTML='<div class="card"><div class="sp"><span>جمع هزینه‌ها</span><b class="x">'+money(X.reduce((t,o)=>t+o.amt,0))+' تومان</b></div><div class="sp"><span>جمع ضرر ضایعات</span><b class="x">'+money(W.reduce((t,o)=>t+o.loss,0))+' تومان</b></div></div>'+L.map(o=>`<div class="card sp"><div>${o.k=='x'?'<b>هزینه:</b> '+esc(o.desc)+'<div class="x">مبلغ: '+money(o.amt)+' تومان</div><div class="m">'+fd(o.d)+'</div>':'<b>ضایعات:</b> '+nm(o.sw)+'<div>واحد: '+qt(S.s[o.sw],o.q)+'</div><div class="x">مبلغ ضرر: '+money(o.loss)+' تومان</div><div class="m">'+fd(o.d)+'</div>'}</div><div style="white-space:nowrap"><button class="i" onclick="edR('${o.k}','${o.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('${o.k}','${o.id}'))">🗑</button></div></div>`).join('');
- opts();if(T==3)report();if(T==5)home();if(T==6)hr()}
+ opts();if(T==3)report();if(T==5)home();if(T==6)hr();if(T==4){snl();sth()}}
 function report(){$('#pc').innerHTML=[['all','همه'],['day','امروز'],['month','این ماه']].map(([k,l])=>`<button class="${P==k?'':'off'}" onclick="P='${k}';report()">${l}</button>`).join('');
  const[jy,jm]=toJ(TD),f=P=='all'?-1e9:P=='day'?TD:ED(...j2g(jy,jm,1)),A=ls('a').filter(x=>x.d>=f),W=ls('w').filter(x=>x.d>=f),X=ls('x').filter(x=>x.d>=f);
  const R=sw().map(s=>{const a=A.filter(x=>x.sw==s.id),w=W.filter(x=>x.sw==s.id),q=(l,k)=>l.reduce((t,x)=>t+x[k],0);return{s,sg:q(a,'q'),rev:q(a,'tot'),cg:q(a,'cg'),wg:q(w,'q'),wl:q(w,'loss')}});
@@ -150,7 +153,7 @@ function report(){$('#pc').innerHTML=[['all','همه'],['day','امروز'],['mo
  $('#rt').innerHTML=`<div class="sp"><span>میزان فروش</span><b>${money(T2('rev'))}</b></div><div class="sp"><span>بهای تمام‌شده فروش‌ها</span><b>${money(T2('cg'))}</b></div><div class="sp"><span>ضرر ضایعات</span><b class="x">${money(T2('wl'))}</b></div><div class="sp"><span>هزینه‌ها</span><b class="x">${money(ex)}</b></div><div class="sp"><b>سود خالص (تومان)</b><b class="${c(pr)}">${money(pr)}</b></div><div class="m">سود خالص = میزان فروش − بهای تمام‌شده − ضایعات − هزینه‌ها</div>`;
  $('#rs').innerHTML=R.map(r=>{const p=r.rev-r.cg-r.wl;return`<div class="card"><b>${esc(r.s.name)}</b> <span class="m">${r.s.grp}</span><div class="sp"><span>موجودی فعلی</span>${qt(r.s,r.s.q)}</div><div class="sp"><span>فروش</span>${qt(r.s,r.sg)} — ${money(r.rev)}</div><div class="sp"><span>ضایعات</span><span class="x">${qt(r.s,r.wg)} — ${money(r.wl)}</span></div><div class="sp"><b>سود</b><b class="${c(p)}">${money(p)}</b></div></div>`}).join('')}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='shirini-backup-'+TD+'.json';document.body.append(a);a.click();a.remove();try{localStorage.setItem(LB,Date.now())}catch(e){}$('#bm').textContent='فایل پشتیبان ساخته شد؛ آن را در جای امن (مثلاً فضای ابری شخصی یا رایانه) نگه دارید.';bd()}
-function impT(s){try{const n=load(JSON.parse(s||$('#bk').value));$('#bm').textContent=fa(n)+' مورد وارد شد.';refresh()}catch(e){$('#bm').textContent='فایل یا متن پشتیبان معتبر نیست.'}}
+function impT(s){try{snap('قبل از وارد کردن',1);const n=load(JSON.parse(s||$('#bk').value));$('#bm').textContent=fa(n)+' مورد وارد شد.';refresh()}catch(e){$('#bm').textContent='فایل یا متن پشتیبان معتبر نیست.'}}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>impT(r.result);r.readAsText(f);i.value=''}
 const exb=s=>Object.values(S.p).filter(p=>p.sw==s.id&&p.ex!=null&&TD>=p.ex&&p.rem>1e-9),exq=s=>exb(s).reduce((t,p)=>t+p.rem,0),av=s=>Math.max(0,s.q-exq(s));
 const exl=s=>exq(s)>1e-9?`<div class="x">⛔ منقضی‌شده: ${qt(s,exq(s))} <button class="s" style="width:auto;padding:2px 10px" onclick="mvAll('${s.id}')">انتقال به ضایعات</button></div>`:'';
@@ -192,8 +195,27 @@ function edSave(){const{t,id}=EDI,o=S[t][id],er=m=>($('#ed_e').textContent=m,0),
   const uc=(t=='a'?o.cg:o.loss)/(fc(s,o.q)||1);undo(o);const s2=S.s[o.sw],nb=take(s2,q);put({...s2,q:Math.max(0,s2.q-q)});
   if(t=='a')put({...o,q,p,ds:Math.max(0,o.p+(o.ds||0)-p),tot:fc(s2,q)*p,cg:fc(s2,q)*uc,d,bt:nb});else put({...o,q,loss:fc(s2,q)*uc,d,bt:nb})}
  edX();refresh()}
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('shop_db',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('snaps',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+function kvGet(k){return new Promise(ok=>{if(!DB)return ok();try{const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()}catch(e){ok()}})}
+function kvSet(k,v){if(!DB)return;try{DB.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+function flush(){if(BOOT)return;clearTimeout(svT);kvSet('state',{t:SV||Date.now(),j:JSON.stringify(S)})}
+async function initDB(){try{DB=await idb()}catch(e){}
+ const r=await kvGet('state');
+ if(DB&&r&&r.j&&r.t>LT0+1){try{const o=JSON.parse(r.j);S={s:{},a:{},w:{},x:{},p:{},n:''};BOOT=0;load(o);NOTE='✓ اطلاعات از نسخه‌ی داخلی بازیابی شد';setTimeout(()=>{NOTE='';bd()},20000)}catch(e){BOOT=0;saveL()}}
+ else{BOOT=0;saveL()}
+ dayS();refresh()}
+function snap(label,force){if(!DB||(!Object.keys(S.s).length&&!Object.keys(S.a).length))return;const n=Date.now();if(!force){if(n-LSN<3e5)return;LSN=n}
+ try{const st=DB.transaction('snaps','readwrite').objectStore('snaps');st.put({id:n,label,j:JSON.stringify(S),c:[Object.keys(S.s).length,Object.keys(S.a).length,Object.keys(S.x).length]});st.getAllKeys().onsuccess=e=>{const k=e.target.result.sort((a,b)=>a-b);k.slice(0,Math.max(0,k.length-12)).forEach(i=>st.delete(i))}}catch(e){}}
+function dayS(){if(!DB)return;let d;try{d=localStorage.getItem('shirini_ds')}catch(e){}if(d!=String(TD)){try{localStorage.setItem('shirini_ds',TD)}catch(e){}snap('خودکار روزانه',1)}}
+const cr2=(b,f)=>{if(b.dataset.c)return f();const t=b.textContent;b.dataset.c=1;b.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{b.dataset.c='';b.textContent=t},4000)};
+function snl(){const e=$('#sn2');if(!DB){e.innerHTML='<div class="m">نسخه‌ی داخلی در این مرورگر در دسترس نیست؛ فایل پشتیبان بگیرید.</div>';return}
+ const q=DB.transaction('snaps').objectStore('snaps').getAll();q.onsuccess=()=>{const a=q.result.sort((x,y)=>y.id-x.id);
+  e.innerHTML=a.length?a.map(r=>{const t=new Date(r.id);return`<div class="sp" style="align-items:center;border-top:1px solid var(--b);padding:6px 0"><div>${fd(ED(t.getFullYear(),t.getMonth()+1,t.getDate()))} ${fa(t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}<div class="m">${r.label} · ${fa(r.c[0])} محصول · ${fa(r.c[1])} فروش · ${fa(r.c[2])} هزینه</div></div><button class="s" style="width:auto" onclick="cr2(this,()=>rst(${r.id}))">بازگردانی</button></div>`}).join(''):'<div class="m">هنوز نسخه‌ای ساخته نشده است.</div>'}}
+function rst(id){const q=DB.transaction('snaps').objectStore('snaps').get(id);q.onsuccess=()=>{const r=q.result;if(!r)return;try{const o=JSON.parse(r.j);snap('قبل از بازگردانی',1);S={s:{},a:{},w:{},x:{},p:{},n:''};load(o);$('#bm').textContent='نسخه‌ی انتخاب‌شده بازگردانی شد.';refresh()}catch(e){$('#bm').textContent='بازگردانی انجام نشد.'}}}
+async function sth(){let t='';try{const e=await navigator.storage.estimate(),p=navigator.storage.persisted&&await navigator.storage.persisted();t='فضای مصرفی: '+fa((e.usage/1048576).toFixed(1))+' از '+fa(Math.round(e.quota/1048576))+' مگابایت · ذخیره‌ی پایدار: '+(p?'فعال ✓':'غیرفعال')+' · '}catch(x){}t+='نسخه‌ی داخلی: '+(DB?'فعال ✓':'ناموجود');$('#st').textContent=t}
+async function shr(){const j=JSON.stringify(S),f=new File([j],'shirini-backup-'+TD+'.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Shop backup'});try{localStorage.setItem(LB,Date.now())}catch(e){}$('#bm').textContent='پشتیبان ارسال شد.';bd();return}}catch(e){if(e&&e.name=='AbortError')return}exp()}
 const hist=s=>{const h=Object.values(S.p).filter(p=>p.sw==s.id).sort((a,b)=>b.d-a.d||(b.ts||0)-(a.ts||0)).slice(0,4);return h.length?'<details class="m"><summary>آخرین ورودها (حداکثر ۴)</summary>'+h.map(p=>'<div>'+fd(p.d)+(p.adj?' (اصلاح)':'')+' · '+qt(s,p.q)+' · '+money(p.c)+' تومان/'+un(s)+(p.ex!=null?' · انقضا '+fd(p.ex):'')+'</div>').join('')+'</details>':''};
-function hide(id){put({...S.s[id],h:1});refresh()}
+function hide(id){snap('قبل از حذف محصول');put({...S.s[id],h:1});refresh()}
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];let CE,CY,CM;
 function cal(el){CE=el;const e=pd(el.value);[CY,CM]=toJ(e==null?TD:e);cr()}
 function cm(d){CM+=d;if(CM>12){CM=1;CY++}if(CM<1){CM=12;CY--}cr()}
@@ -214,6 +236,6 @@ function home(){const[jy,jm]=toJ(TD),f=HP=='all'?-1e9:ED(...j2g(jy,jm,1)),A=ls('
 $('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button class="mi" onclick="tab(${m[2]})"><i>${m[0]}</i>${m[1]}</button>`).join('')+'<div class="th">'+[['light','☀️ روشن'],['dark','🌙 تیره'],['auto','⚙️ خودکار']].map(([k,l])=>`<button data-m="${k}" onclick="th('${k}')">${l}</button>`).join('')+'</div>';
 ['in_g','sa_g','wa_g'].forEach(k=>$('#'+k).innerHTML=GR.map(g=>'<option>'+g).join(''));['in_d','sa_d','ex_d'].forEach(k=>$('#'+k).value=fd(TD));
 ap((()=>{try{return localStorage.getItem('shirini_th')}catch(e){}})()||'auto');
-tab(5);chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+tab(5);chk();document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{chk();dayS()}});addEventListener('pagehide',flush);initDB();
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
