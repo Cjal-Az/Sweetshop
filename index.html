@@ -54,9 +54,12 @@ button{border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2))
 <select id="sa_g" onchange="opts()"></select><select id="sa_s" onchange="pv()"></select>
 <div class="r"><input id="sa_w" inputmode="decimal" placeholder="مقدار" oninput="pv()"><select id="sa_u" onchange="pv()"></select></div>
 <div class="m" id="sa_i"></div>
-<label class="k"><input type="checkbox" id="sa_k" onchange="pv()">تخفیف</label>
+<label class="k"><input type="checkbox" id="sa_k" onchange="pv()">تخفیف روی این قلم</label>
 <input id="sa_p" inputmode="decimal" placeholder="مبلغ تخفیف (کسر از قیمت هر کیلو یا هر عدد)" oninput="ths(this);pv()" hidden>
-<input id="sa_d" readonly onclick="cal(this)" placeholder="تاریخ"><div id="sa_t"></div><div class="e" id="sa_e"></div><button onclick="sell()">ثبت فروش</button></div>
+<div id="sa_t"></div><div class="e" id="sa_e"></div><button class="s" onclick="addIt()">➕ افزودن به فاکتور</button></div>
+<div class="card"><b>🧾 فاکتور</b><div id="cart"></div>
+<label class="k"><input type="checkbox" id="iv_k" onchange="cv()">تخفیف کلی روی فاکتور</label><input id="iv_p" inputmode="decimal" oninput="ths(this);cv()" placeholder="مبلغ تخفیف کلی (تومان)" hidden>
+<input id="sa_d" readonly onclick="cal(this)" placeholder="تاریخ"><div id="iv_t"></div><div class="e" id="iv_e"></div><button onclick="sell()">ثبت فاکتور</button></div>
 <div id="sl"></div></section>
 
 <section id="t2"><div class="card">
@@ -75,7 +78,7 @@ button{border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2))
 <input type="file" accept=".json,.txt,application/json,text/plain" onchange="imp(this)"><div class="m">وارد کردن: فایل پشتیبان را انتخاب کنید (با اطلاعات فعلی ادغام می‌شود).</div>
 <button class="s" onclick="cpy()">کپی متن پشتیبان</button>
 <textarea id="bk" rows="4" hidden placeholder="متن پشتیبان را اینجا بچسبانید"></textarea><button class="s" onclick="impT()">وارد کردن از متن</button>
-<div class="e" id="bm"></div></div><div class="card"><b>نسخه‌های خودکار داخلی</b><div id="sn2"></div></div></section>
+<div class="e" id="bm"></div></div></section>
 
 <section id="t5" class="on"></section><section id="t6"><div class="card"><select id="h_t" onchange="hr(1)"><option value="a">فروش<option value="x">مخارج و ضایعات</select><input id="h_q" placeholder="جستجو در نام محصول یا توضیح" oninput="hr(1)"><div class="r"><input id="h_a" readonly onclick="cal(this)" placeholder="از تاریخ" oninput="hr(1)"><input id="h_b" readonly onclick="cal(this)" placeholder="تا تاریخ" oninput="hr(1)"></div><button class="s" onclick="$('#h_a').value=$('#h_b').value='';hr(1)">پاک کردن فیلتر تاریخ</button></div><div id="hl"></div></section><div id="ed" hidden onclick="if(event.target==this)edX()"></div><div id="cl" hidden onclick="if(event.target==this)this.hidden=1"></div><div id="xd" hidden></div>
 <script>
@@ -119,10 +122,24 @@ function saveIn(){const g=$('#in_g').value,n=$('#in_n').value.trim(),c=N($('#in_
 function editS(id){E=id;const s=S.s[id];$('#in_g').value=s.grp;$('#in_n').value=s.name;$('#in_c').value=thv(s.cost);$('#in_s').value=thv(s.sale);$('#wr').hidden=1;$('#in_x').hidden=0;$('#ft').textContent='ویرایش محصول';$('#in_b').textContent='ذخیره ویرایش';$('#ar').hidden=0;fillU('in_au',s);{const a=av(s),k=s.unit!='n'&&a>=1000;$('#in_au').value=s.unit=='n'?'n':k?'kg':'g';$('#in_a').value=String(+(k?a/1000:a).toFixed(3))}scrollTo(0,0)}
 function addTo(id){cancelE();const s=S.s[id];$('#in_g').value=s.grp;$('#in_n').value=s.name;$('#in_s').value=thv(s.sale);$('#in_u').value=s.unit=='n'?'n':'g';scrollTo(0,0);$('#in_c').focus()}
 function cancelE(){E=null;$('#ar').hidden=1;$('#in_a').value='';['n','c','s'].forEach(k=>$('#in_'+k).value='');$('#wr').hidden=0;$('#in_x').hidden=1;$('#ft').textContent='ورود محصول به مغازه';$('#in_b').textContent='ثبت ورود'}
-function sell(){const s=S.s[$('#sa_s').value],q=N($('#sa_w').value)*UM[$('#sa_u').value]||0,k=$('#sa_k').checked,ds=k?N($('#sa_p').value):0,d=pd($('#sa_d').value),er=m=>($('#sa_e').textContent=m,0);
- if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(k&&!(ds>=0))return er('مبلغ تخفیف نامعتبر است');const p=s.sale-(ds||0);
- if(!(p>0))return er('تخفیف بیشتر از قیمت است');if(d==null)return er('تاریخ نامعتبر است');if(q>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)));
- put({t:'a',id:uid(),sw:s.id,q,p,ds:ds||0,tot:fc(s,q)*p,cg:fc(s,q)*s.cost,d,bt:take(s,q)});put({...s,q:Math.max(0,s.q-q)});$('#sa_w').value=$('#sa_p').value='';$('#sa_k').checked=false;$('#sa_e').textContent='';refresh()}
+let CART=[];
+function addIt(){const s=S.s[$('#sa_s').value],q=N($('#sa_w').value)*UM[$('#sa_u').value]||0,k=$('#sa_k').checked,ds=k?N($('#sa_p').value):0,er=m=>($('#sa_e').textContent=m,0);
+ if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(k&&!(ds>=0))return er('مبلغ تخفیف نامعتبر است');
+ const p=s.sale-(ds||0);if(!(p>0))return er('تخفیف بیشتر از قیمت است');
+ const used=CART.filter(c=>c.sw==s.id).reduce((t,c)=>t+c.q,0);if(q+used>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,Math.max(0,av(s)-used)));
+ CART.push({sw:s.id,q,p,ds:ds||0});$('#sa_w').value=$('#sa_p').value='';$('#sa_k').checked=false;$('#sa_e').textContent='';cv();pv();return 1}
+function cv(){$('#iv_p').hidden=!$('#iv_k').checked;const sub=CART.reduce((t,c)=>t+fc(S.s[c.sw],c.q)*c.p,0),dd=$('#iv_k').checked?Math.min(sub,N($('#iv_p').value)||0):0;
+ $('#cart').innerHTML=CART.length?CART.map((c,i)=>`<div class="sp" style="align-items:center"><div>${nm(c.sw)} · ${qt(S.s[c.sw],c.q)}<div class="m">${money(c.p)} تومان${c.ds?' (تخفیف '+money(c.ds)+')':''}</div></div><div style="white-space:nowrap">${money(fc(S.s[c.sw],c.q)*c.p)}<button class="i" onclick="CART.splice(${i},1);cv()">✕</button></div></div>`).join(''):'<div class="m">فاکتور خالی است. محصول را انتخاب و «افزودن» بزنید؛ برای فروش تک‌قلمی می‌توانید مستقیماً «ثبت فاکتور» را بزنید.</div>';
+ $('#iv_t').innerHTML=CART.length?`<div class="sp"><span>جمع اقلام</span><span>${money(sub)}</span></div>`+(dd>0?`<div class="sp x"><span>تخفیف کلی</span><span>−${money(dd)}</span></div>`:'')+`<div class="sp"><b>مبلغ نهایی فاکتور</b><b>${money(sub-dd)} تومان</b></div>`:''}
+function sell(){const er=m=>($('#iv_e').textContent=m,0);
+ if($('#sa_w').value.trim()!==''&&!addIt())return;
+ if(!CART.length)return er('فاکتور خالی است');
+ const d=pd($('#sa_d').value);if(d==null)return er('تاریخ نامعتبر است (نمونه: ۱۴۰۵/۰۹/۲۵)');
+ const sub=CART.reduce((t,c)=>t+fc(S.s[c.sw],c.q)*c.p,0),kk=$('#iv_k').checked,dd=kk?N($('#iv_p').value):0;
+ if(kk&&!(dd>=0))return er('مبلغ تخفیف کلی نامعتبر است');if(dd>sub+1e-6)return er('تخفیف کلی بیشتر از جمع فاکتور است');
+ const need={};CART.forEach(c=>need[c.sw]=(need[c.sw]||0)+c.q);for(const id in need){const s=S.s[id];if(need[id]>av(s)+1e-6)return er('موجودی کافی نیست: '+s.name)}
+ const inv=uid();CART.forEach(c=>{const s=S.s[c.sw],line=fc(s,c.q)*c.p,sh=sub>0?(dd||0)*line/sub:0;put({t:'a',id:uid(),inv,sw:s.id,q:c.q,p:c.p,ds:c.ds,fd:sh,tot:line-sh,cg:fc(s,c.q)*s.cost,d,bt:take(s,c.q)});put({...S.s[s.id],q:Math.max(0,S.s[s.id].q-c.q)})});
+ CART=[];$('#iv_p').value='';$('#iv_k').checked=false;$('#iv_e').textContent='';$('#sa_e').textContent='';cv();refresh()}
 function xsave(){const d=pd($('#ex_d').value),er=m=>($('#ex_e').textContent=m,0);if(d==null)return er('تاریخ نامعتبر است');
  if($('#ex_t').value=='x'){const a=N($('#ex_a').value),t=$('#ex_x').value.trim();if(!t)return er('توضیح را وارد کنید');if(!(a>0))return er('مبلغ نامعتبر است');put({t:'x',id:uid(),desc:t,amt:a,d});$('#ex_x').value=$('#ex_a').value=''}
  else{const s=S.s[$('#wa_s').value],q=N($('#wa_w').value)*UM[$('#wa_u').value]||0;if(!s)return er('محصول را انتخاب کنید');if(!(q>0))return er('مقدار نامعتبر است');if(q>av(s)+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)));
@@ -142,10 +159,10 @@ function refresh(){bd();const a=vs();
  const gv=g=>a.filter(s=>s.grp==g).reduce((t,s)=>t+fc(s,s.q)*s.cost,0);
  $('#iv').innerHTML='<div class="sp"><span>تعداد محصولات ثبت‌شده</span><b>'+fa(a.length)+'</b></div><details'+(OPV?' open':'')+' ontoggle="OPV=this.open"><summary class="sp"><span>ارزش موجودی ▾</span><b>'+money(a.reduce((t,s)=>t+fc(s,s.q)*s.cost,0))+' تومان</b></summary>'+GR.map(g=>'<div class="sp m"><span>'+GI[g]+' '+g+'</span><span>'+money(gv(g))+' تومان</span></div>').join('')+'</details>';
  $('#il').innerHTML=GR.map(g=>{const b=a.filter(s=>s.grp==g);return b.length?'<h3>'+GI[g]+' '+g+'</h3>'+b.map(s=>`<div class="card sp"><div><b>${esc(s.name)}</b><br>موجودی: ${qt(s,av(s))}<div class="m">تمام‌شده ${money(s.cost)} · فروش ${money(s.sale)} تومان/${un(s)}${s.ld?' · آخرین ورود '+fd(s.ld):''}</div>${exl(s)}${hist(s)}</div><div>${s.q<=1e-4?`<button class="i" onclick="cf(this,()=>hide('${s.id}'))">🗑</button>`:''}<button class="i" onclick="addTo('${s.id}')">➕</button><button class="i" onclick="editS('${s.id}')">✏️</button></div></div>`).join(''):''}).join('')||'<div class="m">هنوز محصولی ثبت نشده است.</div>';
- $('#sl').innerHTML='<h3>آخرین فروش‌ها</h3>'+(ls('a').slice(0,50).map(x=>`<div class="card sp"><div><b>${nm(x.sw)}</b><div>فروش واحد: ${qt(S.s[x.sw],x.q)}</div><div>مبلغ: ${money(x.tot)} تومان</div><div class="m">قیمت هر واحد: ${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''} · ${fd(x.d)}</div><span class="${x.tot>=x.cg?'g':'x'}">سود: ${money(x.tot-x.cg)} تومان</span></div><div style="white-space:nowrap"><button class="i" onclick="edR('a','${x.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('a','${x.id}'))">🗑</button></div></div>`).join('')||'<div class="m">هنوز فروشی ثبت نشده است.</div>');
+ $('#sl').innerHTML='<h3>آخرین فاکتورها و فروش‌ها</h3>'+(gp(ls('a')).slice(0,50).map(invCard).join('')||'<div class="m">هنوز فروشی ثبت نشده است.</div>');
  const W=ls('w'),X=ls('x'),L=[...W.map(o=>({...o,k:'w'})),...X.map(o=>({...o,k:'x'}))].sort((a,b)=>b.d-a.d).slice(0,60);
  $('#xl').innerHTML='<div class="card"><div class="sp"><span>جمع هزینه‌ها</span><b class="x">'+money(X.reduce((t,o)=>t+o.amt,0))+' تومان</b></div><div class="sp"><span>جمع ضرر ضایعات</span><b class="x">'+money(W.reduce((t,o)=>t+o.loss,0))+' تومان</b></div></div>'+L.map(o=>`<div class="card sp"><div>${o.k=='x'?'<b>هزینه:</b> '+esc(o.desc)+'<div class="x">مبلغ: '+money(o.amt)+' تومان</div><div class="m">'+fd(o.d)+'</div>':'<b>ضایعات:</b> '+nm(o.sw)+'<div>واحد: '+qt(S.s[o.sw],o.q)+'</div><div class="x">مبلغ ضرر: '+money(o.loss)+' تومان</div><div class="m">'+fd(o.d)+'</div>'}</div><div style="white-space:nowrap"><button class="i" onclick="edR('${o.k}','${o.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('${o.k}','${o.id}'))">🗑</button></div></div>`).join('');
- opts();if(T==3)report();if(T==5)home();if(T==6)hr();if(T==4){snl();sth()}}
+ opts();if(T==3)report();if(T==5)home();if(T==6)hr();if(T==4)sth()}
 function report(){$('#pc').innerHTML=[['all','همه'],['day','امروز'],['month','این ماه']].map(([k,l])=>`<button class="${P==k?'':'off'}" onclick="P='${k}';report()">${l}</button>`).join('');
  const[jy,jm]=toJ(TD),f=P=='all'?-1e9:P=='day'?TD:ED(...j2g(jy,jm,1)),A=ls('a').filter(x=>x.d>=f),W=ls('w').filter(x=>x.d>=f),X=ls('x').filter(x=>x.d>=f);
  const R=sw().map(s=>{const a=A.filter(x=>x.sw==s.id),w=W.filter(x=>x.sw==s.id),q=(l,k)=>l.reduce((t,x)=>t+x[k],0);return{s,sg:q(a,'q'),rev:q(a,'tot'),cg:q(a,'cg'),wg:q(w,'q'),wl:q(w,'loss')}});
@@ -163,14 +180,17 @@ function mvAll(sid){Object.values(S.p).filter(p=>p.sw==sid&&p.ex!=null&&TD>=p.ex
 function dcl(id){put({...S.p[id],dc:1});refresh();chk()}
 function chk(){const n=new Date();TD=ED(n.getFullYear(),n.getMonth()+1,n.getDate());const p=Object.values(S.p).find(p=>p.ex!=null&&TD>=p.ex&&p.rem>1e-9&&!p.dc&&S.s[p.sw]),d=$('#xd');if(!p){d.hidden=1;return}const s=S.s[p.sw];
  d.innerHTML=`<div class="cb"><b>⏰ انقضای محصول</b><p>${esc(s.name)} — حجم: ${qt(s,p.rem)}<br>تاریخ ورود: ${fd(p.d)} · تاریخ انقضا: ${fd(p.ex)} (گذشته است)</p><div>این مقدار به ضایعات منتقل شود؟</div><div class="r"><button onclick="mvW('${p.id}')">بله، انتقال به ضایعات</button><button class="s" onclick="dcl('${p.id}')">فعلاً نه</button></div><div class="m">در صورت «فعلاً نه»، این مقدار در موجودی به‌صورت جداگانه «منقضی‌شده» نمایش داده می‌شود و قابل فروش نیست.</div></div>`;d.hidden=0}
-const saleCard=x=>`<div class="card sp"><div><b>${nm(x.sw)}</b><div>فروش واحد: ${qt(S.s[x.sw],x.q)}</div><div>مبلغ: ${money(x.tot)} تومان</div><div class="m">قیمت هر واحد: ${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''} · ${fd(x.d)}</div><span class="${x.tot>=x.cg?'g':'x'}">سود: ${money(x.tot-x.cg)} تومان</span></div><div style="white-space:nowrap"><button class="i" onclick="edR('a','${x.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('a','${x.id}'))">🗑</button></div></div>`;
+const gp=L=>{const m={};L.forEach(x=>{const k=x.inv||x.id;(m[k]=m[k]||[]).push(x)});return Object.values(m)};
+const invCard=g=>{const a=g[0],tot=g.reduce((c,x)=>c+x.tot,0),cg=g.reduce((c,x)=>c+x.cg,0),dd=g.reduce((c,x)=>c+(x.fd||0),0);
+ return`<div class="card"><div class="sp"><b>${g.length>1?'🧾 فاکتور · '+fa(g.length)+' قلم':nm(a.sw)}</b><span class="m">${fd(a.d)}</span></div>`+g.map(x=>`<div class="sp" style="align-items:center"><div>${g.length>1?nm(x.sw)+' · ':''}${qt(S.s[x.sw],x.q)}<div class="m">${money(x.p)} تومان${x.ds?' (تخفیف '+money(x.ds)+')':''}</div></div><div style="white-space:nowrap">${money(x.tot+(x.fd||0))}<button class="i" onclick="edR('a','${x.id}')">✏️</button></div></div>`).join('')+(dd>0?`<div class="sp x"><span>تخفیف کلی فاکتور</span><span>−${money(dd)}</span></div>`:'')+`<div class="sp" style="margin-top:4px;align-items:center"><b>مبلغ: ${money(tot)} تومان</b><span class="${tot>=cg?'g':'x'}">سود: ${money(tot-cg)}</span><button class="i" onclick="cf(this,()=>delInv('${a.inv||a.id}'))">🗑</button></div></div>`};
+function delInv(k){Object.values(S.a).filter(x=>(x.inv||x.id)==k).forEach(x=>del('a',x.id))}
 const expCard=o=>`<div class="card sp"><div>${o.k=='x'?'<b>هزینه:</b> '+esc(o.desc)+'<div class="x">مبلغ: '+money(o.amt)+' تومان</div>':'<b>ضایعات:</b> '+nm(o.sw)+'<div>واحد: '+qt(S.s[o.sw],o.q)+'</div><div class="x">مبلغ ضرر: '+money(o.loss)+' تومان</div>'}<div class="m">${fd(o.d)}</div></div><div style="white-space:nowrap"><button class="i" onclick="edR('${o.k}','${o.id}')">✏️</button><button class="i" onclick="cf(this,()=>del('${o.k}','${o.id}'))">🗑</button></div></div>`;
 let HN=50;
 function hr(r){if(r)HN=50;const t=$('#h_t').value,q=$('#h_q').value.trim(),a=pd($('#h_a').value),b=pd($('#h_b').value);
  let L=t=='a'?ls('a'):[...ls('w').map(o=>({...o,k:'w'})),...ls('x').map(o=>({...o,k:'x'}))].sort((u,v)=>v.d-u.d);
  L=L.filter(o=>(a==null||o.d>=a)&&(b==null||o.d<=b)&&(!q||(o.desc||(S.s[o.sw]?S.s[o.sw].name:'')).includes(q)));
- const sm=L.reduce((c,o)=>c+(o.tot??o.amt??o.loss??0),0);
- $('#hl').innerHTML='<div class="card sp"><span>تعداد: <b>'+fa(L.length)+'</b></span><span>جمع مبلغ: <b>'+money(sm)+' تومان</b></span></div>'+L.slice(0,HN).map(o=>t=='a'?saleCard(o):expCard(o)).join('')+(L.length>HN?'<button class="s" onclick="HN+=50;hr()">نمایش بیشتر ('+fa(L.length-HN)+' مورد باقی‌مانده)</button>':'')+(L.length?'':'<div class="m">موردی پیدا نشد.</div>')}
+ const sm=L.reduce((c,o)=>c+(o.tot??o.amt??o.loss??0),0);if(t=='a')L=gp(L);
+ $('#hl').innerHTML='<div class="card sp"><span>تعداد: <b>'+fa(L.length)+'</b></span><span>جمع مبلغ: <b>'+money(sm)+' تومان</b></span></div>'+L.slice(0,HN).map(o=>t=='a'?invCard(o):expCard(o)).join('')+(L.length>HN?'<button class="s" onclick="HN+=50;hr()">نمایش بیشتر ('+fa(L.length-HN)+' مورد باقی‌مانده)</button>':'')+(L.length?'':'<div class="m">موردی پیدا نشد.</div>')}
 function ap(m){const r=document.documentElement;m=='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',m);const dk=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#1b1416':'#b5446e';document.querySelectorAll('.th button').forEach(b=>b.classList.toggle('on',b.dataset.m==m))}
 function th(m){try{localStorage.setItem('shirini_th',m)}catch(e){}ap(m)}
 function hero(){const[jy,jm,jd]=toJ(TD),A=ls('a'),td=A.filter(x=>x.d==TD).reduce((t,x)=>t+x.tot,0),ms=ED(...j2g(jy,jm,1)),mo=A.filter(x=>x.d>=ms).reduce((t,x)=>t+x.tot,0),wd=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][new Date(TD*864e5).getUTCDay()];
@@ -193,8 +213,9 @@ function edSave(){const{t,id}=EDI,o=S[t][id],er=m=>($('#ed_e').textContent=m,0),
   if(q>av(s)+ret+1e-6)return er('موجودی قابل فروش کافی نیست: '+qt(s,av(s)+ret));
   let p=o.p;if(t=='a'){const pv=$('#ed_p').value;p=pv==thv(o.p)?o.p:N(pv);if(!(p>0))return er('قیمت نامعتبر است')}
   const uc=(t=='a'?o.cg:o.loss)/(fc(s,o.q)||1);undo(o);const s2=S.s[o.sw],nb=take(s2,q);put({...s2,q:Math.max(0,s2.q-q)});
-  if(t=='a')put({...o,q,p,ds:Math.max(0,o.p+(o.ds||0)-p),tot:fc(s2,q)*p,cg:fc(s2,q)*uc,d,bt:nb});else put({...o,q,loss:fc(s2,q)*uc,d,bt:nb})}
+  if(t=='a'){put({...o,q,p,ds:Math.max(0,o.p+(o.ds||0)-p),tot:Math.max(0,fc(s2,q)*p-(o.fd||0)),cg:fc(s2,q)*uc,d,bt:nb});if(o.inv)Object.values(S.a).filter(x=>x.inv==o.inv&&x.id!=o.id).forEach(x=>put({...x,d}))}else put({...o,q,loss:fc(s2,q)*uc,d,bt:nb})}
  edX();refresh()}
+const VER='1.7';
 function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('shop_db',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('snaps',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
 function kvGet(k){return new Promise(ok=>{if(!DB)return ok();try{const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()}catch(e){ok()}})}
 function kvSet(k,v){if(!DB)return;try{DB.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
@@ -204,14 +225,8 @@ async function initDB(){try{DB=await idb()}catch(e){}
  if(DB&&r&&r.j&&r.t>LT0+1){try{const o=JSON.parse(r.j);S={s:{},a:{},w:{},x:{},p:{},n:''};BOOT=0;load(o);NOTE='✓ اطلاعات از نسخه‌ی داخلی بازیابی شد';setTimeout(()=>{NOTE='';bd()},20000)}catch(e){BOOT=0;saveL()}}
  else{BOOT=0;saveL()}
  dayS();refresh()}
-function snap(label,force){if(!DB||(!Object.keys(S.s).length&&!Object.keys(S.a).length))return;const n=Date.now();if(!force){if(n-LSN<3e5)return;LSN=n}
- try{const st=DB.transaction('snaps','readwrite').objectStore('snaps');st.put({id:n,label,j:JSON.stringify(S),c:[Object.keys(S.s).length,Object.keys(S.a).length,Object.keys(S.x).length]});st.getAllKeys().onsuccess=e=>{const k=e.target.result.sort((a,b)=>a-b);k.slice(0,Math.max(0,k.length-12)).forEach(i=>st.delete(i))}}catch(e){}}
-function dayS(){if(!DB)return;let d;try{d=localStorage.getItem('shirini_ds')}catch(e){}if(d!=String(TD)){try{localStorage.setItem('shirini_ds',TD)}catch(e){}snap('خودکار روزانه',1)}}
-const cr2=(b,f)=>{if(b.dataset.c)return f();const t=b.textContent;b.dataset.c=1;b.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{b.dataset.c='';b.textContent=t},4000)};
-function snl(){const e=$('#sn2');if(!DB){e.innerHTML='<div class="m">نسخه‌ی داخلی در این مرورگر در دسترس نیست؛ فایل پشتیبان بگیرید.</div>';return}
- const q=DB.transaction('snaps').objectStore('snaps').getAll();q.onsuccess=()=>{const a=q.result.sort((x,y)=>y.id-x.id);
-  e.innerHTML=a.length?a.map(r=>{const t=new Date(r.id);return`<div class="sp" style="align-items:center;border-top:1px solid var(--b);padding:6px 0"><div>${fd(ED(t.getFullYear(),t.getMonth()+1,t.getDate()))} ${fa(t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}<div class="m">${r.label} · ${fa(r.c[0])} محصول · ${fa(r.c[1])} فروش · ${fa(r.c[2])} هزینه</div></div><button class="s" style="width:auto" onclick="cr2(this,()=>rst(${r.id}))">بازگردانی</button></div>`}).join(''):'<div class="m">هنوز نسخه‌ای ساخته نشده است.</div>'}}
-function rst(id){const q=DB.transaction('snaps').objectStore('snaps').get(id);q.onsuccess=()=>{const r=q.result;if(!r)return;try{const o=JSON.parse(r.j);snap('قبل از بازگردانی',1);S={s:{},a:{},w:{},x:{},p:{},n:''};load(o);$('#bm').textContent='نسخه‌ی انتخاب‌شده بازگردانی شد.';refresh()}catch(e){$('#bm').textContent='بازگردانی انجام نشد.'}}}
+function snap(){}
+function dayS(){}
 async function sth(){let t='';try{const e=await navigator.storage.estimate(),p=navigator.storage.persisted&&await navigator.storage.persisted();t='فضای مصرفی: '+fa((e.usage/1048576).toFixed(1))+' از '+fa(Math.round(e.quota/1048576))+' مگابایت · ذخیره‌ی پایدار: '+(p?'فعال ✓':'غیرفعال')+' · '}catch(x){}t+='نسخه‌ی داخلی: '+(DB?'فعال ✓':'ناموجود');$('#st').textContent=t}
 function mkb(){try{localStorage.setItem(LB,Date.now())}catch(e){}bd()}
 async function shr(){const j=JSON.stringify(S),m=$('#bm'),nm='shirini-backup-'+TD;let why='';
@@ -240,7 +255,7 @@ function home(){const[jy,jm]=toJ(TD),f=HP=='all'?-1e9:ED(...j2g(jy,jm,1)),A=ls('
  const P2=R.filter(x=>x.pr>=0).sort((a,b)=>b.pr-a.pr),N2=R.filter(x=>x.pr<0).sort((a,b)=>a.pr-b.pr),neg=N2.length>0,nb=neg?5:Math.min(5,Math.ceil(P2.length/2)),best=P2.slice(0,nb).map(x=>[x.n,x.pr]),low=neg?N2.slice(0,5):P2.slice(nb).reverse().slice(0,5),
  ch='<div class="ch">'+[['month','این ماه'],['all','کلی']].map(([k,l])=>`<button class="${HP==k?'':'off'}" onclick="HP='${k}';home()">${l}</button>`).join('')+'</div>';
  $('#t5').innerHTML=`${hero()}${ch}<div class="card"><h3>🍰 سهم فروش گروه‌ها</h3>${pie(gp)}</div><div class="card"><h3>🏆 سهم ۵ محصول پرفروش از کل فروش</h3>${pie(t5)}</div><div class="card"><h3>💰 ۵ محصول با بیشترین سود عملیاتی</h3>${bars(best)}</div><div class="card"><h3>${neg?'⚠️ بیشترین ضرر و کمترین سود (۵ محصول)':'🔻 ۵ محصول کم‌سودتر'}</h3>${bars(low.map(x=>[x.n,x.pr]))}</div><div class="m">سود عملیاتی هر محصول = سود فروش − ضرر ضایعات همان محصول</div>`}
-$('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button class="mi" onclick="tab(${m[2]})"><i>${m[0]}</i>${m[1]}</button>`).join('')+'<div class="th">'+[['light','☀️ روشن'],['dark','🌙 تیره'],['auto','⚙️ خودکار']].map(([k,l])=>`<button data-m="${k}" onclick="th('${k}')">${l}</button>`).join('')+'</div>';
+$('#dr').innerHTML='<input id="sn" placeholder="🏪 نام فروشگاه" onchange="S.n=this.value.trim();saveL();bd()">'+M.map(m=>`<button class="mi" onclick="tab(${m[2]})"><i>${m[0]}</i>${m[1]}</button>`).join('')+'<div class="th">'+[['light','☀️ روشن'],['dark','🌙 تیره'],['auto','⚙️ خودکار']].map(([k,l])=>`<button data-m="${k}" onclick="th('${k}')">${l}</button>`).join('')+'</div><div class="m" style="margin-top:18px;text-align:center;font-size:11px;opacity:.7">Shop · نسخه '+fa(VER).replace('.','٫')+'</div>';
 ['in_g','sa_g','wa_g'].forEach(k=>$('#'+k).innerHTML=GR.map(g=>'<option>'+g).join(''));['in_d','sa_d','ex_d'].forEach(k=>$('#'+k).value=fd(TD));
 ap((()=>{try{return localStorage.getItem('shirini_th')}catch(e){}})()||'auto');
 tab(5);chk();document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{chk();dayS()}});addEventListener('pagehide',flush);initDB();
